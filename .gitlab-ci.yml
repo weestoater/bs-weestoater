@@ -4,6 +4,7 @@ stages:
   - lint
   - test
   - build
+  - deploy
 
 cache:
   paths:
@@ -31,3 +32,24 @@ build:
   artifacts:
     paths:
       - dist/
+
+deploy:
+  stage: deploy
+
+  before_script:
+    - apt-get update
+    - apt-get install -y lftp
+
+  script:
+    - |
+      set -eu
+      : "${FTP_HOST:?Configure FTP_HOST in GitLab CI/CD variables}"
+      : "${FTP_USER:?Configure FTP_USER in GitLab CI/CD variables}"
+      : "${FTP_PASSWORD:?Configure FTP_PASSWORD in GitLab CI/CD variables}"
+
+      lftp -u "$FTP_USER,$FTP_PASSWORD" "$FTP_HOST" -e '
+        set ssl:verify-certificate no;
+        set cmd:fail-exit yes;
+        mirror -R dist/ /public_html/;
+        quit
+      '

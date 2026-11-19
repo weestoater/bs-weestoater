@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Header } from "./patterns/appheader";
 import { SkeletonCard } from "./components/global/SkeletonLoaders";
 import { ErrorBoundary } from "./components/global/ErrorBoundary";
+import { AppFooter } from "./components/global/AppFooter";
 import { appRoutes } from "./routes";
 
 export const App = () => {
@@ -21,6 +22,7 @@ export const App = () => {
           </Suspense>
         </ErrorBoundary>
       </main>
+      <AppFooter />
     </HashRouter>
   );
 };
