@@ -3,17 +3,19 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { FootballSeasonsNav } from "../../../content/football/footballSeasonsNav";
 import { TestWrapper } from "../../testUtils";
 
-const mockGetFootballSeasons = vi.fn().mockResolvedValue([
-  { season_id: "2026-27", display_name: "2026-27", is_active: true },
-  { season_id: "2025-26", display_name: "2025-26", is_active: false },
-  { season_id: "2024-25", display_name: "2024-25", is_active: false },
-  { season_id: "2023-24", display_name: "2023-24", is_active: false },
-  { season_id: "2022-23", display_name: "2022-23", is_active: false },
-  { season_id: "2021-22", display_name: "2021-22", is_active: false },
-  { season_id: "2020-21", display_name: "2020-21", is_active: false },
-]);
+const { mockGetFootballSeasons } = vi.hoisted(() => ({
+  mockGetFootballSeasons: vi.fn().mockResolvedValue([
+    { season_id: "2026-27", display_name: "2026-27", is_active: true },
+    { season_id: "2025-26", display_name: "2025-26", is_active: false },
+    { season_id: "2024-25", display_name: "2024-25", is_active: false },
+    { season_id: "2023-24", display_name: "2023-24", is_active: false },
+    { season_id: "2022-23", display_name: "2022-23", is_active: false },
+    { season_id: "2021-22", display_name: "2021-22", is_active: false },
+    { season_id: "2020-21", display_name: "2020-21", is_active: false },
+  ]),
+}));
 
-vi.mock("../../../backend/index.js", () => ({
+vi.mock("../../../../backend/index.js", () => ({
   getSupabaseClient: vi.fn(() => ({})),
   createDatabaseService: vi.fn(() => ({
     getFootballSeasons: mockGetFootballSeasons,
