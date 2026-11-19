@@ -27,6 +27,10 @@ build:
   stage: build
   script:
     - npm ci
+    - |
+      set -eu
+      : "${VITE_SUPABASE_URL:?Set VITE_SUPABASE_URL in GitLab CI/CD variables}"
+      : "${VITE_SUPABASE_ANON_KEY:?Set VITE_SUPABASE_ANON_KEY in GitLab CI/CD variables}"
     - npm run build
 
   artifacts:
