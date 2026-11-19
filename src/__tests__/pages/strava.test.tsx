@@ -1,5 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { StravaPage } from "../../pages/Strava";
 
 const { fetchStravaActivities, baseActivity } = vi.hoisted(() => {
@@ -15,6 +15,7 @@ const { fetchStravaActivities, baseActivity } = vi.hoisted(() => {
     averageHeartrate: 100,
     maxHeartrate: 120,
     polyline: null,
+    calories: 100,
   };
   return {
     baseActivity,
@@ -28,6 +29,11 @@ vi.mock("../../utils/stravaApi", () => ({
 }));
 
 describe("Strava page", () => {
+  beforeEach(() => {
+    fetchStravaActivities.mockReset();
+    fetchStravaActivities.mockResolvedValue([baseActivity]);
+  });
+
   test("loads and displays Strava activities with expandable details", async () => {
     render(<StravaPage />);
 
@@ -86,6 +92,60 @@ describe("Strava page", () => {
       await screen.findByRole("button", { name: /Bike \(2\)/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /MountainBikeRide|GravelRide/ })).toBeNull();
+  });
+
+  test("shows the loading indicator while activities are pending", () => {
+    fetchStravaActivities.mockReturnValueOnce(new Promise(() => {}));
+    render(<StravaPage />);
+
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.queryByText("Summary")).not.toBeInTheDocument();
+  });
+
+  test.each([
+    [new Error("Strava is unavailable"), "Strava is unavailable"],
+    ["unexpected response", "Failed to load Strava activities"],
+  ])("shows load failures without rendering activity summaries", async (error, message) => {
+    fetchStravaActivities.mockRejectedValueOnce(error);
+    render(<StravaPage />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(screen.queryByText("Summary")).not.toBeInTheDocument();
+  });
+
+  test("shows an empty summary and hides activity filters when no records exist", async () => {
+    fetchStravaActivities.mockResolvedValueOnce([]);
+    render(<StravaPage />);
+
+    expect(await screen.findByText("0 Strava activities found.")).toBeInTheDocument();
+    expect(screen.getByText("Total Distance")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Filter by activity type" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Date range")).not.toBeInTheDocument();
+  });
+
+  test("filters by activity type and date range and can restore all activities", async () => {
+    fetchStravaActivities.mockResolvedValueOnce([
+      { ...baseActivity, id: 1, sportType: "Walk" },
+      {
+        ...baseActivity,
+        id: 2,
+        sportType: "Run",
+        startDateLocal: "2024-01-01T09:00:00Z",
+      },
+    ]);
+    render(<StravaPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Run \(1\)/ }));
+    expect(await screen.findByText("1 Strava Run activity found.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /All Types/ }));
+    expect(await screen.findByText("2 Strava activities found.")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Date range"), {
+      target: { value: "12" },
+    });
+    expect(await screen.findByText("1 Strava activity found.")).toBeInTheDocument();
   });
 });
 

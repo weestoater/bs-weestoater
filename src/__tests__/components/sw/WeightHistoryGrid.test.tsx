@@ -1,6 +1,30 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render } from "@testing-library/react";
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+} from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import { WeightHistoryGrid } from "../../../components/sw/WeightHistoryGrid";
+
+const gridMocks = vi.hoisted(() => ({
+  captureProps: vi.fn(),
+}));
+
+vi.mock("ag-grid-react", async () => {
+  const { createElement } = await import("react");
+  return {
+    AgGridReact: (props: unknown) => {
+      gridMocks.captureProps(props);
+      return createElement("div", {
+        className: "ag-theme-alpine",
+        role: "grid",
+      });
+    },
+  };
+});
 
 // Mock data
 const mockData = [
@@ -33,6 +57,7 @@ describe("WeightHistoryGrid", () => {
   beforeEach(() => {
     // Store the original method
     originalGetAttribute = document.documentElement.getAttribute;
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
@@ -41,8 +66,9 @@ describe("WeightHistoryGrid", () => {
     vi.clearAllMocks();
   });
 
-  it("renders the grid container", () => {
+  it("renders the grid container", async () => {
     const { container } = render(<WeightHistoryGrid details={mockData} />);
+    await screen.findByRole("grid");
     expect(container.querySelector(".weight-history-grid")).toBeInTheDocument();
   });
 
@@ -157,5 +183,58 @@ describe("WeightHistoryGrid", () => {
     const grid = container.querySelector('[role="grid"]');
     // Either skeleton or actual grid should be present
     expect(skeleton || grid).toBeTruthy();
+  });
+
+  it("formats pounds and kilograms across positive, zero, and negative changes", async () => {
+    render(<WeightHistoryGrid details={mockData} />);
+    await waitFor(() => {
+      expect(gridMocks.captureProps).toHaveBeenCalled();
+    });
+
+    const calls = gridMocks.captureProps.mock.calls;
+    const [{ columnDefs }] = calls[calls.length - 1] as [
+      {
+        columnDefs: Array<{
+          headerName: string;
+          valueFormatter?: (params: { value: number }) => string;
+        }>;
+      },
+    ];
+    const formatter = (headerName: string) =>
+      columnDefs.find((column) => column.headerName === headerName)
+        ?.valueFormatter;
+
+    expect(formatter("Lost (lbs)")?.({ value: 0 })).toBe("0");
+    expect(formatter("Lost (lbs)")?.({ value: 3 })).toBe("+3");
+    expect(formatter("Lost (lbs)")?.({ value: -3 })).toBe("-3");
+    expect(formatter("Weight (st/lbs)")?.({ value: 250 })).toBe("17st 12lbs");
+    expect(formatter("Lost (kg)")?.({ value: 0.01 })).toBe("0");
+    expect(formatter("Lost (kg)")?.({ value: 1 })).toBe("+0.45");
+    expect(formatter("Lost (kg)")?.({ value: -1 })).toBe("-0.45");
+    expect(formatter("Weight (kg)")?.({ value: 250 })).toBe("113.40");
+  });
+
+  it("recalculates the grid theme when the document theme changes", async () => {
+    document.documentElement.setAttribute("data-theme", "light");
+    const { unmount } = render(<WeightHistoryGrid details={mockData} />);
+
+    await waitFor(() => {
+      expect(gridMocks.captureProps).toHaveBeenCalled();
+    });
+    let calls = gridMocks.captureProps.mock.calls;
+    const lightTheme = (
+      calls[calls.length - 1][0] as { theme: unknown }
+    ).theme;
+
+    document.documentElement.setAttribute("data-theme", "dark");
+    await waitFor(() => {
+      calls = gridMocks.captureProps.mock.calls;
+      expect(calls.length).toBeGreaterThan(1);
+      expect((calls[calls.length - 1][0] as { theme: unknown }).theme).not.toBe(
+        lightTheme,
+      );
+    });
+
+    unmount();
   });
 });

@@ -8,6 +8,10 @@ describe("SettingsModal", () => {
 
   beforeEach(() => {
     localStorage.clear();
+    document.documentElement.removeAttribute("data-theme");
+    document.documentElement.removeAttribute("data-high-contrast");
+    document.documentElement.style.removeProperty("--user-font");
+    document.documentElement.style.removeProperty("--user-font-size");
     vi.clearAllMocks();
   });
 
@@ -171,5 +175,104 @@ describe("SettingsModal", () => {
 
     // GOV.UK radio button should be visible
     expect(screen.getByLabelText(/GOV.UK/i)).toBeInTheDocument();
+  });
+
+  it("restores saved settings and applies them to the document", () => {
+    localStorage.setItem(
+      "weestoater:settings",
+      JSON.stringify({
+        font: "calibri",
+        fontSize: "large",
+        theme: "gov-uk",
+      }),
+    );
+
+    render(
+      <SettingsModal
+        isOpen
+        toggle={mockToggle}
+        onThemeChange={mockOnThemeChange}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Calibri" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Larger" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByLabelText("GOV.UK")).toBeChecked();
+    expect(document.documentElement.style.getPropertyValue("--user-font")).toBe(
+      "Calibri, 'Segoe UI', sans-serif",
+    );
+    expect(
+      document.documentElement.style.getPropertyValue("--user-font-size"),
+    ).toBe("1.2rem");
+    expect(document.documentElement).toHaveAttribute("data-theme", "gov-uk");
+    expect(document.documentElement).not.toHaveAttribute("data-high-contrast");
+  });
+
+  it("falls back to defaults when stored settings are invalid JSON", () => {
+    localStorage.setItem("weestoater:settings", "{invalid");
+
+    render(
+      <SettingsModal
+        isOpen
+        toggle={mockToggle}
+        onThemeChange={mockOnThemeChange}
+      />,
+    );
+
+    expect(screen.getAllByRole("button", { name: "Default" })[0]).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByLabelText("Light")).toBeChecked();
+    expect(localStorage.getItem("weestoater:settings")).toContain(
+      '"theme":"light"',
+    );
+  });
+
+  it("applies every font and text-size option and updates themes", () => {
+    render(
+      <SettingsModal
+        isOpen
+        toggle={mockToggle}
+        onThemeChange={mockOnThemeChange}
+      />,
+    );
+
+    for (const font of ["Calibri", "Ubuntu", "Dyslexic", "Default"]) {
+      const button = screen.getAllByRole("button", { name: font })[0];
+      fireEvent.click(button);
+      expect(button).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    }
+
+    for (const size of ["Smaller", "Larger", "Huge", "Default"]) {
+      const buttons = screen.getAllByRole("button", { name: size });
+      fireEvent.click(buttons[buttons.length - 1]);
+      expect(buttons[buttons.length - 1]).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    }
+
+    fireEvent.click(screen.getByLabelText("High Contrast"));
+    expect(mockOnThemeChange).toHaveBeenLastCalledWith("high-contrast");
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(document.documentElement).toHaveAttribute(
+      "data-high-contrast",
+      "true",
+    );
+
+    fireEvent.click(screen.getByLabelText("GOV.UK"));
+    expect(mockOnThemeChange).toHaveBeenLastCalledWith("gov-uk");
+    expect(document.documentElement).toHaveAttribute("data-theme", "gov-uk");
+    expect(document.documentElement).not.toHaveAttribute("data-high-contrast");
   });
 });

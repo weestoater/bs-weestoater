@@ -1,56 +1,91 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  describe,
+  test,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+} from "vitest";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  cleanup,
+} from "@testing-library/react";
 import { ImageUpload } from "../../../components/admin/ImageUpload";
 
-// Mock the backend module
-const mockUpload = vi.fn();
-const mockGetPublicUrl = vi.fn();
-
-vi.mock("../../../../backend/index.js", () => ({
-  getSupabaseClient: vi.fn(() => ({
-    storage: {
-      from: () => ({
-        upload: mockUpload,
-        getPublicUrl: mockGetPublicUrl,
-      }),
-    },
-  })),
+const mocks = vi.hoisted(() => ({
+  getSupabaseClient: vi.fn(),
+  optimizeImage: vi.fn(),
+  getImageDimensions: vi.fn(),
+  formatFileSize: vi.fn(),
+  uploadFileToSupabase: vi.fn(),
 }));
 
-// Mock image optimization utilities
+vi.mock("../../../../backend/index.js", () => ({
+  getSupabaseClient: mocks.getSupabaseClient,
+}));
+
 vi.mock("../../../utils/imageOptimization", () => ({
-  optimizeImage: vi.fn(async (file) => {
-    // Simulate compression: return a Blob 70% smaller
-    const reducedSize = Math.floor(file.size * 0.3);
-    const blob = new Blob([new Uint8Array(reducedSize)], {
-      type: "image/jpeg",
-    });
-    return new File([blob], file.name, { type: "image/jpeg" });
-  }),
-  getImageDimensions: vi.fn(async () => ({
-    width: 2000,
-    height: 1500,
-  })),
-  formatFileSize: vi.fn((bytes) => {
-    const mb = (bytes / (1024 * 1024)).toFixed(2);
-    return `${mb} MB`;
-  }),
-  resizeImageCanvas: vi.fn(),
+  optimizeImage: mocks.optimizeImage,
+  getImageDimensions: mocks.getImageDimensions,
+  formatFileSize: mocks.formatFileSize,
+}));
+
+vi.mock("../../../utils/supabaseStorageUtils", () => ({
+  uploadFileToSupabase: mocks.uploadFileToSupabase,
 }));
 
 describe("ImageUpload", () => {
   const mockOnUploadComplete = vi.fn();
+  const mockSupabaseClient = { storage: {} };
+  const createObjectURL = vi.fn(() => "blob:optimized-image");
+  const revokeObjectURL = vi.fn();
+  let originalCreateObjectURL: typeof URL.createObjectURL;
+  let originalRevokeObjectURL: typeof URL.revokeObjectURL;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUpload.mockResolvedValue({
-      data: { path: "uploads/test-image.jpg" },
-      error: null,
+    originalCreateObjectURL = URL.createObjectURL;
+    originalRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = revokeObjectURL;
+
+    mocks.getSupabaseClient.mockReturnValue(mockSupabaseClient);
+    mocks.optimizeImage.mockImplementation(async (file: File) => {
+      const reducedSize = Math.floor(file.size * 0.3);
+      return new File([new Uint8Array(reducedSize)], file.name, {
+        type: "image/jpeg",
+      });
     });
-    mockGetPublicUrl.mockReturnValue({
-      data: { publicUrl: "https://example.com/uploads/test-image.jpg" },
+    mocks.getImageDimensions.mockResolvedValue({ width: 2000, height: 1500 });
+    mocks.formatFileSize.mockImplementation(
+      (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`,
+    );
+    mocks.uploadFileToSupabase.mockResolvedValue({
+      publicUrl: "https://example.com/uploads/test-image.jpg",
+      storagePath: "uploads/test-image.jpg",
     });
   });
+
+  afterEach(() => {
+    cleanup();
+    URL.createObjectURL = originalCreateObjectURL;
+    URL.revokeObjectURL = originalRevokeObjectURL;
+    vi.restoreAllMocks();
+  });
+
+  const selectFile = (file?: File) => {
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    Object.defineProperty(input, "files", {
+      configurable: true,
+      value: file ? [file] : [],
+    });
+    fireEvent.change(input);
+  };
 
   test("renders upload button", () => {
     render(<ImageUpload onUploadComplete={mockOnUploadComplete} />);
@@ -118,6 +153,110 @@ describe("ImageUpload", () => {
       );
       expect(errorMessage).toBeInTheDocument();
     });
+  });
+
+  test("optimizes, previews, uploads, and reports a successful image", async () => {
+    const file = new File(["original image"], "portrait.png", {
+      type: "image/png",
+    });
+    const optimizedFile = new File(["small"], "portrait.png", {
+      type: "image/webp",
+    });
+    mocks.optimizeImage.mockResolvedValue(optimizedFile);
+    mocks.uploadFileToSupabase.mockResolvedValue({
+      publicUrl: "https://example.com/portrait.webp",
+      storagePath: "avatars/portrait.webp",
+    });
+
+    render(
+      <ImageUpload
+        onUploadComplete={mockOnUploadComplete}
+        bucket="custom-images"
+        folder="avatars"
+        maxWidth={800}
+        quality={0.75}
+      />,
+    );
+    selectFile(file);
+
+    await waitFor(() => {
+      expect(mockOnUploadComplete).toHaveBeenCalledWith(
+        "https://example.com/portrait.webp",
+      );
+    });
+
+    expect(mocks.getImageDimensions).toHaveBeenCalledWith(file);
+    expect(mocks.optimizeImage).toHaveBeenCalledWith(file, {
+      maxWidth: 800,
+      maxHeight: 800,
+      maxSizeMB: 5,
+      quality: 0.75,
+    });
+    expect(mocks.uploadFileToSupabase).toHaveBeenCalledWith(
+      mockSupabaseClient,
+      "custom-images",
+      "avatars",
+      optimizedFile,
+      expect.stringMatching(/\.webp$/),
+    );
+    expect(screen.getByAltText("Preview")).toHaveAttribute(
+      "src",
+      "blob:optimized-image",
+    );
+    expect(screen.getByText(/Size Reduction:/)).toBeInTheDocument();
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:optimized-image");
+  });
+
+  test("does not process when the file input is cleared", () => {
+    render(<ImageUpload onUploadComplete={mockOnUploadComplete} />);
+    selectFile();
+
+    expect(mocks.getImageDimensions).not.toHaveBeenCalled();
+    expect(mocks.optimizeImage).not.toHaveBeenCalled();
+  });
+
+  test("shows optimization errors and stops processing", async () => {
+    const error = new Error("Cannot optimize image");
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.getImageDimensions.mockRejectedValue(error);
+
+    render(<ImageUpload onUploadComplete={mockOnUploadComplete} />);
+    selectFile(new File(["image"], "photo.jpg", { type: "image/jpeg" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Cannot optimize image",
+    );
+    expect(screen.getByText("Upload Image")).toBeInTheDocument();
+    expect(mockOnUploadComplete).not.toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledWith("Optimization error:", error);
+  });
+
+  test("shows upload failures and does not report completion", async () => {
+    const error = new Error("Storage is unavailable");
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.uploadFileToSupabase.mockRejectedValue(error);
+
+    render(<ImageUpload onUploadComplete={mockOnUploadComplete} />);
+    selectFile(new File(["image"], "photo.jpg", { type: "image/jpeg" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Storage is unavailable",
+    );
+    expect(mockOnUploadComplete).not.toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledWith("Upload error:", error);
+  });
+
+  test("revokes blob preview URLs when the component unmounts", () => {
+    const { unmount } = render(
+      <ImageUpload
+        onUploadComplete={mockOnUploadComplete}
+        currentImage="blob:previous-image"
+      />,
+    );
+
+    unmount();
+
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:previous-image");
   });
 
   test("accepts custom bucket and folder props", () => {

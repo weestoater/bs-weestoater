@@ -1,0 +1,153 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { StravaActivityCard } from "../../../components/strava/StravaActivityCard";
+import type {
+  StravaActivity,
+  StravaActivityDetail,
+} from "../../../interfaces/StravaActivity";
+
+const mocks = vi.hoisted(() => ({
+  decodePolyline: vi.fn(),
+  fetchStravaActivityDetail: vi.fn(),
+}));
+
+vi.mock("../../../utils/polylineDecoder", () => ({
+  decodePolyline: mocks.decodePolyline,
+}));
+
+vi.mock("../../../utils/stravaApi", () => ({
+  fetchStravaActivityDetail: mocks.fetchStravaActivityDetail,
+}));
+
+vi.mock("../../../components/strava/RouteMap", () => ({
+  RouteMap: () => null,
+}));
+
+const activity: StravaActivity = {
+  id: 12,
+  name: "Morning Ride",
+  sportType: "Ride",
+  startDateLocal: "2026-03-15T10:00:00Z",
+  distanceM: 5000,
+  movingTimeS: 3744,
+  elevationGainM: 100,
+  averageSpeedMs: 3,
+  averageHeartrate: 149.7,
+  maxHeartrate: 185.6,
+  polyline: "summary-route",
+  calories: null,
+};
+
+const activityDetail: StravaActivityDetail = {
+  ...activity,
+  polyline: null,
+  description: "A clear morning route.",
+  calories: 421.5,
+};
+
+describe("StravaActivityCard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.decodePolyline.mockReturnValue([{ lat: 55.86, lng: -4.25 }]);
+  });
+
+  it("renders activity summary and keeps details collapsed initially", () => {
+    render(<StravaActivityCard activity={activity} />);
+
+    expect(screen.getByText("Morning Ride")).toBeInTheDocument();
+    expect(screen.getByText("3.1 mi")).toBeInTheDocument();
+    expect(screen.getByText("1h 2m")).toBeInTheDocument();
+    expect(screen.getByText("6.7 mph")).toBeInTheDocument();
+    expect(screen.getByText("328 ft")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Expand details" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(mocks.fetchStravaActivityDetail).not.toHaveBeenCalled();
+  });
+
+  it("loads detail on expansion and reuses it on later expansions", async () => {
+    mocks.fetchStravaActivityDetail.mockResolvedValue(activityDetail);
+    render(<StravaActivityCard activity={activity} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+
+    expect(await screen.findByText("422 kcal")).toBeInTheDocument();
+    expect(screen.getByText("A clear morning route.")).toBeInTheDocument();
+    expect(screen.getByText("Avg Heart Rate")).toBeInTheDocument();
+    expect(screen.getByText("150 bpm")).toBeInTheDocument();
+    expect(screen.getByText("186 bpm")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Route Map" })).toBeInTheDocument();
+    expect(mocks.decodePolyline).toHaveBeenLastCalledWith("summary-route");
+
+    fireEvent.click(screen.getByRole("button", { name: "Collapse details" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+    expect(mocks.fetchStravaActivityDetail).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [new Error("Strava unavailable"), "Strava unavailable"],
+    ["unexpected response", "Failed to load activity details"],
+  ])("shows an error when activity detail loading fails", async (error, message) => {
+    mocks.fetchStravaActivityDetail.mockRejectedValue(error);
+    render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(
+      screen.getByRole("button", { name: "Collapse details" }),
+    ).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("does not issue a second request while detail loading is in progress", async () => {
+    let resolveDetail!: (value: StravaActivityDetail) => void;
+    mocks.fetchStravaActivityDetail.mockReturnValue(
+      new Promise<StravaActivityDetail>((resolve) => {
+        resolveDetail = resolve;
+      }),
+    );
+    render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Loading details",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Collapse details" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+
+    expect(mocks.fetchStravaActivityDetail).toHaveBeenCalledOnce();
+    resolveDetail(activityDetail);
+    await waitFor(() => {
+      expect(screen.getByText("A clear morning route.")).toBeInTheDocument();
+    });
+  });
+
+  it("ignores malformed activity polylines without breaking the card", () => {
+    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.decodePolyline.mockImplementation(() => {
+      throw new Error("Malformed polyline");
+    });
+
+    render(<StravaActivityCard activity={activity} />);
+
+    expect(screen.getByText("Morning Ride")).toBeInTheDocument();
+    expect(consoleWarn).toHaveBeenCalledWith(
+      "Failed to decode Strava polyline:",
+      expect.any(Error),
+    );
+    consoleWarn.mockRestore();
+  });
+
+  it("shows N/A for a missing average speed", () => {
+    render(
+      <StravaActivityCard activity={{ ...activity, averageSpeedMs: null }} />,
+    );
+
+    expect(screen.getByText("N/A")).toBeInTheDocument();
+  });
+});

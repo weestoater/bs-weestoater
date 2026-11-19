@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import {
+  insertMediaIntoEditor,
   tinymceImageUploadHandler,
   createTinyMCEConfig,
 } from "../../utils/tinymceHelpers";
@@ -145,6 +146,84 @@ describe("tinymceHelpers", () => {
       expect(bucket).toBe(IMAGE_UPLOAD_CONFIG.supabase.bucket);
       expect(folder).toBe("editor");
       expect(filename).toContain(".test-image");
+    });
+  });
+
+  describe("insertMediaIntoEditor", () => {
+    const editor = { execCommand: vi.fn() };
+
+    beforeEach(() => {
+      vi.clearAllMocks();
+    });
+
+    test("does nothing when no editor is provided", () => {
+      insertMediaIntoEditor(null, { file_type: "image" });
+
+      expect(editor.execCommand).not.toHaveBeenCalled();
+    });
+
+    test("inserts image markup with fallback alt text and optional dimensions", () => {
+      insertMediaIntoEditor(editor, {
+        file_type: "image",
+        public_url: "https://example.com/image.jpg",
+        original_filename: "image.jpg",
+        width: 640,
+        height: 480,
+      });
+
+      expect(editor.execCommand).toHaveBeenCalledWith(
+        "mceInsertContent",
+        false,
+        '<img src="https://example.com/image.jpg" alt="image.jpg" class="img-fluid" width="640" height="480" />',
+      );
+    });
+
+    test("uses provided image alt text and omits missing dimensions", () => {
+      insertMediaIntoEditor(editor, {
+        file_type: "image",
+        public_url: "https://example.com/image.jpg",
+        original_filename: "image.jpg",
+        alt_text: "A test image",
+      });
+
+      expect(editor.execCommand).toHaveBeenCalledWith(
+        "mceInsertContent",
+        false,
+        '<img src="https://example.com/image.jpg" alt="A test image" class="img-fluid"   />',
+      );
+    });
+
+    test.each(["video", "audio"])("inserts %s markup", (fileType) => {
+      insertMediaIntoEditor(editor, {
+        file_type: fileType,
+        public_url: "https://example.com/media",
+        mime_type: `${fileType}/mp4`,
+      });
+
+      expect(editor.execCommand).toHaveBeenCalledWith(
+        "mceInsertContent",
+        false,
+        expect.stringContaining(`<${fileType} controls>`),
+      );
+      expect(editor.execCommand).toHaveBeenCalledWith(
+        "mceInsertContent",
+        false,
+        expect.stringContaining('type="' + fileType + '/mp4"'),
+      );
+    });
+
+    test("inserts a safe link for other media types", () => {
+      insertMediaIntoEditor(editor, {
+        file_type: "document",
+        public_url: "https://example.com/file.pdf",
+        original_filename: "file.pdf",
+      });
+
+      expect(editor.execCommand).toHaveBeenCalledWith(
+        "mceInsertContent",
+        false,
+        '<a href="https://example.com/file.pdf" target="_blank" rel="noopener noreferrer">file.pdf</a>',
+      );
     });
   });
 
