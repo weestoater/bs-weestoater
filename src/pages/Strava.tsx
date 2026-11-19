@@ -83,7 +83,7 @@ export const StravaPage = () => {
         <>
           {/* Summary */}
           <section aria-labelledby="strava-summary-heading" className="mb-4">
-            <h2 id="strava-summary-heading" className="mb-1">Summary</h2>
+            <h2 id="strava-summary-heading" className="mb-1"><i className="bi bi-bar-chart-line-fill me-1" aria-hidden="true"></i> Totals</h2>
             <dl className="row g-3 mb-0">
               <div className="col-6 col-md-3">
                 <div className="card h-100 text-center">

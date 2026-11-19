@@ -65,17 +65,17 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
   };
 
   return (
-    <div className="col-lg-4 col-sm-12 mb-2">
+    <div className="col-lg-6 col-sm-12 mb-1">
     <div className="card mb-1">
       <div className="card-header">
         <div className="row">
           <div className="col-sm-7">
-            <h5 className="card-title mb-2">
+            <h3 className="card-title">
             <span className={`badge ${activityCategory.colorClass} me-2`}>
               <i className={`bi ${activityCategory.icon} me-1`} aria-hidden="true"></i>
             </span>
             {activity.name}
-          </h5>
+            </h3>
           </div>
           <div className="col-sm-4"> <p className="text-muted mb-0 small">
             <i className="bi bi-calendar me-1"></i>
@@ -83,7 +83,7 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
         </p></div>
           <div className="col-sm-1"> 
             <button
-          className="btn btn-sm btn-info"
+          className="btn btn-sm btn-secondary"
           onClick={handleExpand}
           aria-expanded={expanded}
           aria-label={expanded ? 'Collapse details' : 'Expand details'}

@@ -15,12 +15,6 @@
   --theme-banner-border: #79c0ff;
 }
 
-[data-high-contrast="true"] {
-  --theme-banner-bg: #ffff00;
-  --theme-banner-text: #000000;
-  --theme-banner-border: #ffffff;
-}
-
 // Respect user's motion preferences
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -37,6 +31,8 @@
 body {
   background-color: var(--theme-bg);
   color: var(--theme-color);
+  font-family: var(--user-font, "Jost", sans-serif);
+  font-size: var(--user-font-size, 16px);
   overflow-x: hidden;
   transition:
     background-color 300ms ease,
@@ -47,10 +43,36 @@ body {
 .card {
   background-color: var(--theme-card-bg);
   border-color: var(--theme-card-border);
+  box-shadow: 0 0 0.25rem $grey500;
   color: var(--theme-color);
   transition:
     background-color 300ms ease,
     border-color 300ms ease;
+
+  .card-header {
+    background: var(--theme-card-header-bg);
+    color: var(--theme-card-header-color);
+    border-bottom: 1px solid var(--theme-card-header-border);
+    padding-top: 1rem;
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      border-color 300ms ease;
+    font-family: var(--user-font, "Namdhinggo", "Times New Roman", serif);
+
+    h2 {
+      font-size: 1.4rem !important;
+      font-family: inherit;
+
+      code {
+        background: transparent;
+        color: var(--theme-card-header-color);
+        font-family: var(--user-font, "Lucida Sans", Arial, sans-serif);
+        font-size: 1.25rem !important;
+        text-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
+      }
+    }
+  }
 }
 
 .card-body {
@@ -210,12 +232,6 @@ a {
   }
 }
 
-// Apply user settings
-body {
-  font-family: var(--user-font, "Jost", sans-serif);
-  font-size: var(--user-font-size, 16px);
-}
-
 * {
   margin: 0;
   padding: 0;
@@ -256,15 +272,6 @@ h1 {
 .left {
   float: left;
   margin: 0 1rem 1rem 0;
-}
-.mb-2 {
-  margin-bottom: 2rem;
-}
-.mb-3 {
-  margin-bottom: 3rem;
-}
-.mb-4 {
-  margin-bottom: 4rem;
 }
 .w5 {
   max-width: 5rem;
@@ -312,34 +319,6 @@ code {
   color: var(--code-dark);
 }
 
-.card {
-  box-shadow: 0 0 0.25rem $grey500;
-  .card-header {
-    background: var(--theme-card-header-bg);
-    color: var(--theme-card-header-color);
-    border-bottom: 1px solid var(--theme-card-header-border);
-    padding-top: 1rem;
-    transition:
-      background-color 300ms ease,
-      color 300ms ease,
-      border-color 300ms ease;
-    font-family: var(--user-font, "Namdhinggo", "Times New Roman", serif);
-
-    h2 {
-      font-size: 1.4rem !important;
-      font-family: inherit;
-
-      code {
-        background: transparent;
-        color: var(--theme-card-header-color);
-        font-family: var(--user-font, "Lucida Sans", Arial, sans-serif);
-        font-size: 1.25rem !important;
-        text-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
-      }
-    }
-  }
-}
-
 .btn-outline-secondary {
   background: var(--theme-btn-bg);
   border-color: var(--theme-btn-border);
@@ -385,7 +364,6 @@ code {
   box-shadow: 0 0 0.333rem var(--theme-border);
   background: var(--theme-card-bg);
   color: var(--theme-color);
-  height: 500px;
   max-width: 850px;
   padding: 1rem;
   transition:
@@ -723,6 +701,9 @@ div.left.w10 {
 
 // High contrast dyslexia mode
 [data-high-contrast="true"] {
+  --theme-banner-bg: #ffff00;
+  --theme-banner-text: #000000;
+  --theme-banner-border: #ffffff;
   --dyslexia-bg: #0000ff; // Blue background
   --dyslexia-text: #ffff00; // Yellow text
   --dyslexia-border: #ffff00;
@@ -958,4 +939,13 @@ div.left.w10 {
 .strava-summary-icon {
   font-size: 3.5rem;
   line-height: 1;
+}
+
+
+
+// footer styling
+footer {
+  background: var(--theme-card-header-bg);
+  color: var(--theme-card-header-color);
+  border-top: 5px solid var(--theme-card-header-border);
 }
