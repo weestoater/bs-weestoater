@@ -8,6 +8,7 @@
 @import url("https://fonts.cdnfonts.com/css/namdhinggo");
 
 main {
+  min-height: calc(100vh - 7.5rem);
   padding: 2rem;
 
   code {
@@ -22,9 +23,7 @@ main {
       color 300ms ease;
   }
 
-  // [data-theme="dark"] & code {
-  //   color: var(--code-dark);
-  // }
+
   img {
     &.avatar {
       width: 10rem;
