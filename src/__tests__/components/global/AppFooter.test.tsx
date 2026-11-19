@@ -8,7 +8,7 @@ describe("AppFooter", () => {
     render(<AppFooter />);
 
     const footer = screen.getByRole("contentinfo");
-    expect(footer).toHaveTextContent(`Version ${packageJson.version}`);
+    expect(footer).toHaveTextContent(`weestoater v.${packageJson.version}`);
 
     if (__BUILD_NUMBER__) {
       expect(footer).toHaveTextContent(`Build #${__BUILD_NUMBER__}`);
