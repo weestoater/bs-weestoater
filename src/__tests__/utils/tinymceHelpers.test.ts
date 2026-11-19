@@ -1,34 +1,43 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   tinymceImageUploadHandler,
   createTinyMCEConfig,
 } from "../../utils/tinymceHelpers";
+import { IMAGE_UPLOAD_CONFIG } from "../../config/imageUploadConfig";
 
-// Mock the backend module
-const mockUpload = vi.fn();
-const mockGetPublicUrl = vi.fn();
+const mocks = vi.hoisted(() => ({
+  getSupabaseClient: vi.fn(),
+  optimizeImage: vi.fn(),
+  uploadFileToSupabase: vi.fn(),
+}));
 
 vi.mock("../../../backend/index.js", () => ({
-  getSupabaseClient: vi.fn(() => ({
-    storage: {
-      from: () => ({
-        upload: mockUpload,
-        getPublicUrl: mockGetPublicUrl,
-      }),
-    },
-  })),
+  getSupabaseClient: mocks.getSupabaseClient,
+}));
+
+vi.mock("../../utils/imageOptimization", () => ({
+  optimizeImage: mocks.optimizeImage,
+}));
+
+vi.mock("../../utils/supabaseStorageUtils", () => ({
+  uploadFileToSupabase: mocks.uploadFileToSupabase,
 }));
 
 describe("tinymceHelpers", () => {
+  const mockSupabaseClient = { storage: {} };
+
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUpload.mockResolvedValue({
-      data: { path: "editor/test-image.jpg" },
-      error: null,
+    mocks.getSupabaseClient.mockReturnValue(mockSupabaseClient);
+    mocks.optimizeImage.mockImplementation(async (file: File) => file);
+    mocks.uploadFileToSupabase.mockResolvedValue({
+      publicUrl: "https://example.com/editor/test-image.jpg",
+      storagePath: "editor/test-image.jpg",
     });
-    mockGetPublicUrl.mockReturnValue({
-      data: { publicUrl: "https://example.com/editor/test-image.jpg" },
-    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   describe("tinymceImageUploadHandler", () => {
@@ -44,10 +53,20 @@ describe("tinymceHelpers", () => {
         mockProgress,
       );
 
-      expect(mockUpload).toHaveBeenCalled();
-      expect(mockGetPublicUrl).toHaveBeenCalledWith("editor/test-image.jpg");
+      expect(mocks.uploadFileToSupabase).toHaveBeenCalledWith(
+        mockSupabaseClient,
+        IMAGE_UPLOAD_CONFIG.supabase.bucket,
+        "editor",
+        expect.any(File),
+        expect.stringMatching(/\.jpg$/),
+      );
       expect(result).toBe("https://example.com/editor/test-image.jpg");
-      expect(mockProgress).toHaveBeenCalledWith(100);
+      expect(mockProgress.mock.calls.map(([progress]) => progress)).toEqual([
+        30,
+        60,
+        90,
+        100,
+      ]);
     });
 
     test("uses custom folder", async () => {
@@ -57,26 +76,23 @@ describe("tinymceHelpers", () => {
         "custom-folder",
       );
 
-      const uploadCall = mockUpload.mock.calls[0];
-      expect(uploadCall[0]).toContain("custom-folder/");
+      expect(mocks.uploadFileToSupabase.mock.calls[0][2]).toBe("custom-folder");
     });
 
-    test("uses custom bucket", async () => {
-      await tinymceImageUploadHandler(
-        mockBlobInfo,
-        mockProgress,
-        "editor",
-      );
+    test("uses the configured storage bucket", async () => {
+      await tinymceImageUploadHandler(mockBlobInfo, mockProgress);
 
-      expect(mockUpload).toHaveBeenCalled();
+      expect(mocks.uploadFileToSupabase.mock.calls[0][1]).toBe(
+        IMAGE_UPLOAD_CONFIG.supabase.bucket,
+      );
     });
 
     test("generates unique filenames", async () => {
       await tinymceImageUploadHandler(mockBlobInfo, mockProgress);
       await tinymceImageUploadHandler(mockBlobInfo, mockProgress);
 
-      const call1 = mockUpload.mock.calls[0][0];
-      const call2 = mockUpload.mock.calls[1][0];
+      const call1 = mocks.uploadFileToSupabase.mock.calls[0][4];
+      const call2 = mocks.uploadFileToSupabase.mock.calls[1][4];
 
       expect(call1).not.toBe(call2);
     });
@@ -89,27 +105,30 @@ describe("tinymceHelpers", () => {
 
       await tinymceImageUploadHandler(pngBlobInfo, mockProgress);
 
-      const uploadCall = mockUpload.mock.calls[0][0];
-      expect(uploadCall).toMatch(/\.png$/);
+      const filename = mocks.uploadFileToSupabase.mock.calls[0][4];
+      expect(filename).toMatch(/\.png$/);
     });
 
     test("handles upload error", async () => {
-      mockUpload.mockResolvedValue({
-        data: null,
-        error: { message: "Upload failed" },
-      });
+      const error = new Error("Upload failed");
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      mocks.uploadFileToSupabase.mockRejectedValue(error);
 
       await expect(
         tinymceImageUploadHandler(mockBlobInfo, mockProgress),
-      ).rejects.toThrow("Upload failed");
+      ).rejects.toThrow(error);
+      expect(consoleError).toHaveBeenCalledWith("Image upload failed:", error);
     });
 
-    test("handles exception during upload", async () => {
-      mockUpload.mockRejectedValue(new Error("Network error"));
+    test("handles image optimization errors", async () => {
+      const error = new Error("Optimization failed");
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      mocks.optimizeImage.mockRejectedValue(error);
 
       await expect(
         tinymceImageUploadHandler(mockBlobInfo, mockProgress),
-      ).rejects.toThrow("Network error");
+      ).rejects.toThrow(error);
+      expect(consoleError).toHaveBeenCalledWith("Image upload failed:", error);
     });
 
     test("handles filename without extension", async () => {
@@ -120,10 +139,12 @@ describe("tinymceHelpers", () => {
 
       await tinymceImageUploadHandler(noExtBlobInfo, mockProgress);
 
-      const uploadCall = mockUpload.mock.calls[0][0];
-      // When there's no extension, it uses the full filename as extension
-      expect(uploadCall).toContain("editor/");
-      expect(uploadCall).toContain(".test-image");
+      const [supabase, bucket, folder, , filename] =
+        mocks.uploadFileToSupabase.mock.calls[0];
+      expect(supabase).toBe(mockSupabaseClient);
+      expect(bucket).toBe(IMAGE_UPLOAD_CONFIG.supabase.bucket);
+      expect(folder).toBe("editor");
+      expect(filename).toContain(".test-image");
     });
   });
 
