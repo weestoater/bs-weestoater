@@ -22,11 +22,11 @@
       }
 
       &.active {
-        color: var(--theme-text);
+        color: var(--theme-color);
       }
 
       + .breadcrumb-item::before {
-        color: var(--theme-text-muted);
+        color: var(--theme-muted);
       }
     }
   }

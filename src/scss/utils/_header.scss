@@ -1,8 +1,7 @@
 @use "variables" as *;
-.navbar {
+#root .navbar {
   box-shadow: 0 0 0.5rem $vscode;
   margin: 0;
-  padding: 0;
 }
 .header-app-logo {
   border: 2px solid white;
@@ -16,7 +15,7 @@
 [data-theme="dark"] .header-app-logo {
   filter: none;
 }
-.navbar-nav {
+#root .navbar-nav {
   margin: 0 0 0 2.5rem;
   padding: 0;
   li.nav-item {

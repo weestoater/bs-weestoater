@@ -24,14 +24,14 @@
 .error-boundary-title {
   font-size: 2rem;
   margin-bottom: 1rem;
-  color: var(--theme-text);
+  color: var(--theme-color);
   transition: color 300ms ease;
 }
 
 .error-boundary-message {
   font-size: 1.1rem;
   margin-bottom: 1.5rem;
-  color: var(--theme-text);
+  color: var(--theme-color);
   transition: color 300ms ease;
 }
 
@@ -47,7 +47,7 @@
   summary {
     cursor: pointer;
     font-weight: 600;
-    color: var(--theme-text);
+    color: var(--theme-color);
     margin-bottom: 0.5rem;
     transition: color 300ms ease;
 
@@ -62,7 +62,7 @@
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-word;
-  color: var(--theme-text);
+  color: var(--theme-color);
   background-color: var(--theme-code-bg);
   padding: 1rem;
   border-radius: 0.25rem;

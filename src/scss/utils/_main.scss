@@ -58,7 +58,6 @@ main {
     border-radius: 0.5rem;
     .card-header {
       h2 {
-        font-size: 1.2rem;
         font-weight: 600;
         height: 2rem;
         line-height: normal;
@@ -187,19 +186,6 @@ main {
       display: flex;
       align-items: center;
     }
-  }
-}
-
-// Settings Modal Theme Grid
-.settings-theme-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1rem;
-  align-items: center;
-
-  @media (max-width: 399px) {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
   }
 }
 

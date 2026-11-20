@@ -31,10 +31,36 @@ $black400: #444;
 
 //-----    Grey band
 $bandgrey50: #b9b9b9;
-$bandgrey200: #959593;
 $bandgrey200: #555553;
 $bandgrey300: #393939;
 $bandgrey400: #282828;
 
 //-----    Multi-colour band
 $orange200: #eab43d;
+
+//-----    Mixins
+// Themed surface shared by chart and grid panels
+@mixin themed-panel {
+  border: 1px solid var(--theme-border);
+  box-shadow: 0 0 0.333rem var(--theme-border);
+  background: var(--theme-card-bg);
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    background-color 300ms ease;
+}
+
+// Text wraps around a shaped image on either side
+@mixin shape-float($gap: 1.25rem) {
+  &.right {
+    float: right;
+    shape-margin: $gap;
+    margin: 0 0 $gap $gap;
+  }
+
+  &.left {
+    float: left;
+    shape-margin: $gap;
+    margin: 0 $gap $gap 0;
+  }
+}
