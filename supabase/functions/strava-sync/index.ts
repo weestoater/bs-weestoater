@@ -1,6 +1,7 @@
 // Syncs Strava activities into Supabase. Called by the admin "Sync" button on the
 // Strava page (signed-in admin JWT) or by a scheduled job (service role key).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { deduplicateActivitiesById } from "./activityDedupe.ts";
 
 const API_BASE = "https://www.strava.com/api/v3";
 const TOKEN_URL = "https://www.strava.com/oauth/token";
@@ -96,7 +97,8 @@ async function syncStrava(db: SupabaseClient) {
   }
 
   // Only summary columns are upserted, so detail columns already stored are kept.
-  const summaries = activities.map((a) => ({
+  const uniqueActivities = deduplicateActivitiesById(activities);
+  const summaries = uniqueActivities.map((a) => ({
     id: a.id,
     name: a.name,
     sport_type: a.sport_type || a.type,

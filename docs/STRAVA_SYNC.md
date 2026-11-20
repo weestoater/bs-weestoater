@@ -1,6 +1,6 @@
 # Strava sync
 
-The Strava page reads activities from Supabase (`strava_activities`). An admin runs **Sync from Strava** from the Admin Dashboard's Strava card (`/admin/strava`), which calls the `strava-sync` Edge Function. The function fetches from Strava with the server-side secrets and upserts into Supabase. Strava credentials never reach the browser.
+The Strava page reads activities from Supabase (`strava_activities`). An admin runs **Sync from Strava** from the Admin Dashboard's Strava card (`/admin/strava`), which calls the `strava-sync` Edge Function. The function fetches from Strava with the server-side secrets and upserts into Supabase. Activities are deduplicated by Strava activity ID, which is also enforced as a unique database key; similar names or dates with different IDs are retained as separate activities. Strava credentials never reach the browser.
 
 ## One-time setup
 
@@ -11,7 +11,7 @@ The Strava page reads activities from Supabase (`strava_activities`). An admin r
    npx supabase@latest link --project-ref bvagseoxnweowmdwerct
    ```
 
-2. Apply the migration (creates `strava_activities`, `strava_tokens`, `admins`, and `is_strava_admin()`):
+2. Apply the migrations (create the Strava tables and admin function, remove any duplicate rows with the same activity ID, and enforce ID uniqueness):
 
    ```bash
    npx supabase@latest db push
