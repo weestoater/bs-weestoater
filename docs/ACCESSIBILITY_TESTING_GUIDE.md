@@ -9,33 +9,28 @@ This project has comprehensive accessibility testing set up using **Playwright**
 ### Tools
 - **Test Runner**: Playwright v1.62.1
 - **A11y Scanner**: axe-core/playwright v4.13.0
-- **Standards**: WCAG 2.1 Level AA compliance
+- **Standards**: WCAG 2.0, 2.1, and 2.2 A/AA plus axe best-practice rules
 - **Report Type**: HTML reports with screenshots
 
 ### Test Files
-- **Main A11y Tests**: `e2e-tests/a11y.spec.ts` (133 lines)
+- **Main A11y Tests**: `e2e-tests/a11y.spec.ts`
+- **Theme A11y Tests**: `e2e-tests/a11y-themes.spec.ts`
+- **Shared route list and Strava fixture**: `e2e-tests/a11y-pages.ts`
 - **Navigation Tests**: `e2e-tests/navigation.spec.ts`
 - **Performance Tests**: `e2e-tests/performance.spec.ts`
 - **Configuration**: `playwright.config.ts`
 
 ## Pages Currently Tested
 
-The accessibility test suite covers 14 pages:
+The suite scans all 20 public routes, including both home aliases, all five
+football seasons, Strava, Garmin, the icon test page, admin login, and the
+not-found page. Every route is scanned in light, dark, high-contrast, and Gov UK
+themes. Strava accessibility tests use a deterministic activity fixture and
+also scan the expanded activity details in each theme.
 
-1. Home (`/#/`)
-2. About (`/#/about`)
-3. A11y (`/#/a11y`)
-4. Agile (`/#/agile`)
-5. Books (`/#/books`)
-6. Football (`/#/football`)
-7. React (`/#/react`)
-8. Landie (`/#/landie`)
-9. Slimming World (`/#/sw`)
-10. 2020-21 Season (`/#/season/2020-21`)
-11. 2021-22 Season (`/#/season/2021-22`)
-12. 2022-23 Season (`/#/season/2022-23`)
-13. 2023-24 Season (`/#/season/2023-24`)
-14. 2024-25 Season (`/#/season/2024-25`)
+Protected admin screens (including Strava Sync) require an authenticated test
+session and are not scanned; the unauthenticated Strava Sync route is checked
+to redirect to the login page.
 
 ## Running Tests
 
@@ -46,7 +41,7 @@ npm run test:e2e
 
 ### Run Only A11y Tests
 ```bash
-npx playwright test a11y.spec.ts
+npx playwright test a11y.spec.ts a11y-themes.spec.ts
 ```
 
 ### Run with UI Debugger
@@ -74,10 +69,11 @@ This opens an HTML report showing:
 
 The automated accessibility tests verify:
 
-### WCAG 2.1 Compliance
-- ✅ **WCAG 2.1 Level A** - Minimum
-- ✅ **WCAG 2.1 Level AA** - Primary focus
-- ✅ **WCAG 2.1 Level AAA** - Where practical
+### Automated axe Checks
+- WCAG 2.0, 2.1, and 2.2 Level A and AA rules
+- axe-core best-practice rules
+- Automated scans flag likely contrast, semantics, labeling, and ARIA issues;
+  they do not replace manual keyboard or screen-reader testing.
 
 ### Specific Checks
 - Color contrast ratios (4.5:1 for text)
@@ -94,7 +90,8 @@ The automated accessibility tests verify:
 ### Test Strategy
 1. **Wait for content**: Waits for network idle + DOM settlement
 2. **Lazy loading**: Handles dynamically loaded content
-3. **axe scanning**: Full WCAG 2.1 AA scan on each page
+3. **axe scanning**: Scan each route/theme combination against the configured
+   WCAG and best-practice tags
 4. **Violation reporting**: Detailed logs of violations with:
    - Violation ID
    - Impact level (critical/serious/minor)
@@ -106,7 +103,6 @@ The automated accessibility tests verify:
 ## Violation Thresholds
 
 - **Per-page maximum**: 10 violations
-- **Site-wide average**: 8 violations
 - **Detailed test (SW page)**: 15 violations
 
 Tests fail if violations exceed these thresholds.
@@ -139,7 +135,7 @@ Tests fail if violations exceed these thresholds.
 
 Your accessibility.instructions.md guidelines are used throughout the codebase:
 
-✅ **WCAG 2.2 AA compliance** - Tests enforce this  
+✅ **WCAG 2.2 AA rules** - Included in axe scans; per-page scans still allow up to 10 violations
 ✅ **No inline styles** - Code review would catch this  
 ✅ **Semantic HTML** - Tested by axe-core  
 ✅ **Keyboard accessible** - Tested by axe-core  

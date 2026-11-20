@@ -3,6 +3,10 @@
 **Date:** November 14, 2024  
 **Status:** ⚠️ Issues Identified - Action Required
 
+> Historical assessment: this report predates the current theme and expanded
+> route scans. See [the testing guide](./ACCESSIBILITY_TESTING_GUIDE.md) for
+> current coverage; the gap descriptions below may no longer be accurate.
+
 ---
 
 ## Summary

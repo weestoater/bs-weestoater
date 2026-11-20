@@ -85,41 +85,39 @@ export const StravaPage = () => {
           <section aria-labelledby="strava-summary-heading" className="mb-4">
             <h2 id="strava-summary-heading" className="mb-1"><i className="bi bi-bar-chart-line-fill me-1" aria-hidden="true"></i> Totals</h2>
             <dl className="row g-3 mb-0">
-              <div className="col-6 col-md-3">
-                <div className="card h-100 text-center">
-                  <div className="card-body">
-                    <i className="bi bi-activity text-success strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                    <dt className="small text-muted">Activities</dt>
-                    <dd className="fs-4 fw-bold mb-0">{totals.count}</dd>
-                  </div>
-                </div>
+              <div className="col-6 col-md-3 card h-100 text-center p-3">
+                <dt className="small text-muted">
+                  <i className="bi bi-activity text-success strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                  Activities
+                </dt>
+                <dd className="fs-4 fw-bold mb-0">{totals.count}</dd>
               </div>
-              <div className="col-6 col-md-3">
-                <div className="card h-100 text-center">
-                  <div className="card-body">
-                    <i className="bi bi-signpost-2 text-info strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                    <dt className="small text-muted">Total Distance</dt>
-                    <dd className="fs-4 fw-bold mb-0">{formatDistance(totals.miles, false)}</dd>
-                  </div>
-                </div>
+              <div className="col-6 col-md-3 card h-100 text-center p-3">
+                <dt className="small text-muted">
+                  <i className="bi bi-signpost-2 text-info strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                  Total Distance
+                </dt>
+                <dd className="fs-4 fw-bold mb-0">
+                  {formatDistance(totals.miles, false)}
+                </dd>
               </div>
-              <div className="col-6 col-md-3">
-                <div className="card h-100 text-center">
-                  <div className="card-body">
-                    <i className="bi bi-clock text-warning strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                    <dt className="small text-muted">Total Time</dt>
-                    <dd className="fs-4 fw-bold mb-0">{formatDuration(totals.minutes)}</dd>
-                  </div>
-                </div>
+              <div className="col-6 col-md-3 card h-100 text-center p-3">
+                <dt className="small text-muted">
+                  <i className="bi bi-clock text-warning strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                  Total Time
+                </dt>
+                <dd className="fs-4 fw-bold mb-0">
+                  {formatDuration(totals.minutes)}
+                </dd>
               </div>
-              <div className="col-6 col-md-3">
-                <div className="card h-100 text-center">
-                  <div className="card-body">
-                    <i className="bi bi-fire text-danger strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                    <dt className="small text-muted">Total Calories</dt>
-                    <dd className="fs-4 fw-bold mb-0">{totals.calories.toLocaleString("en-GB")} kcal</dd>
-                  </div>
-                </div>
+              <div className="col-6 col-md-3 card h-100 text-center p-3">
+                <dt className="small text-muted">
+                  <i className="bi bi-fire text-danger strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                  Total Calories
+                </dt>
+                <dd className="fs-4 fw-bold mb-0">
+                  {totals.calories.toLocaleString("en-GB")} kcal
+                </dd>
               </div>
             </dl>
           </section>
