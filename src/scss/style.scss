@@ -75,6 +75,71 @@ body {
   }
 }
 
+.accordion {
+  --bs-accordion-color: var(--theme-color);
+  --bs-accordion-bg: var(--theme-card-bg);
+  --bs-accordion-border-color: var(--theme-border);
+  --bs-accordion-btn-color: var(--theme-card-header-color);
+  --bs-accordion-btn-bg: var(--theme-card-header-bg);
+  --bs-accordion-active-color: var(--theme-card-header-color);
+  --bs-accordion-active-bg: var(--theme-card-header-bg);
+
+  .accordion-item > summary.accordion-header {
+    display: flex;
+    align-items: center;
+    padding: var(--bs-accordion-btn-padding-y) var(--bs-accordion-btn-padding-x);
+    color: var(--bs-accordion-btn-color);
+    background-color: var(--bs-accordion-btn-bg);
+    cursor: pointer;
+    list-style: none;
+    transition: var(--bs-accordion-transition);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      flex-shrink: 0;
+      width: 0.625rem;
+      height: 0.625rem;
+      margin-left: auto;
+      border-right: 0.125rem solid currentColor;
+      border-bottom: 0.125rem solid currentColor;
+      content: "";
+      transform: rotate(45deg);
+      transition: var(--bs-accordion-btn-icon-transition);
+    }
+  }
+
+  .accordion-item > summary.accordion-header .badge .bi {
+    font-size: 1.5rem;
+    line-height: 1;
+    margin: 0 1rem 0 0;
+  }
+
+  .accordion-item[open] > summary.accordion-header {
+    color: var(--bs-accordion-active-color);
+    background-color: var(--bs-accordion-active-bg);
+
+    &::after {
+      transform: rotate(225deg);
+    }
+  }
+
+  .accordion-body h2 {
+    font-size: 1.5rem;
+    font-family: inherit;
+    font-weight: 400;
+    margin-bottom: 0;
+  }
+  .accordion-body h3 {
+    font-size: 1.35rem;
+    font-family: inherit;
+    font-weight: 400;
+    margin-bottom: 0;
+  }
+}
+
 #root .navbar {
   background-color: var(--theme-navbar-bg) !important;
   color: var(--theme-navbar-color);
@@ -487,7 +552,7 @@ code {
       }
 
       .activity-icon {
-        font-size: 2rem;
+        font-size: 1.5rem;
         flex-shrink: 0;
         display: flex;
         align-items: center;

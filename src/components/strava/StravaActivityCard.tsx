@@ -48,8 +48,7 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
   const dateTime = formatActivityDateTime(activity.startDateLocal);
   const coordinates = decodeSafely(detail?.polyline ?? activity.polyline);
 
-  const handleExpand = async () => {
-    const next = !expanded;
+  const handleExpand = async (next: boolean) => {
     setExpanded(next);
     if (!next || detail || detailLoading) return;
 
@@ -65,85 +64,65 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
   };
 
   return (
-    <div className="col-lg-6 col-sm-12 mb-1">
-    <div className="card mb-1">
-      <div className="card-header">
-        <div className="row">
-          <div className="col-sm-7">
-            <h3 className="card-title">
-            <span className={`badge ${activityCategory.colorClass} me-2`}>
-              <i className={`bi ${activityCategory.icon} me-1`} aria-hidden="true"></i>
-            </span>
-            {activity.name}
-            </h3>
-          </div>
-          <div className="col-sm-4"> <p className="text-muted mb-0 small">
-            <i className="bi bi-calendar me-1"></i>
-            {dateTime}
-        </p></div>
-          <div className="col-sm-1"> 
-            <button
-          className="btn btn-sm btn-secondary"
-          onClick={handleExpand}
-          aria-expanded={expanded}
+  <div className="col-lg-4 col-sm-12 mb-1">
+    <div className="accordion">
+      <details
+        className="accordion-item"
+        onToggle={(event) => {
+          setExpanded(event.currentTarget.open);
+        }}
+      >
+        <summary
+          className="accordion-header"
+          role="button"
           aria-label={expanded ? 'Collapse details' : 'Expand details'}
+          aria-expanded={expanded}
+          onClick={() => {
+            void handleExpand(!expanded);
+          }}
         >
-          <i className={`bi bi-chevron-${expanded ? 'up' : 'down'}`}></i>
-        </button></div>
-        </div>
-          
-         
-       
-      </div>
-
-      {/* Summary Stats Row */}
-      <div className="card-body border-bottom">
-        <div className="row g-3">
-          <div className="col text-center">
-            <small className="text-muted d-block"><i className="bi bi-signpost-2 text-primary me-1"></i>Distance</small>
-            <strong>{formatDistance(distanceMiles, false)}</strong>
-          </div>
-          <div className="col text-center">
-            <small className="text-muted d-block"><i className="bi bi-clock text-primary me-1"></i>Duration</small>
-            <strong>{formatDuration(durationMinutes)}</strong>
-          </div>
-          <div className="col text-center">
-            <small className="text-muted d-block"><i className="bi bi-speedometer2 text-primary me-1"></i>Avg Speed</small>
-            <strong>{formatSpeed(avgSpeedMph, false)}</strong>
-          </div>
-          <div className="col text-center">
-            <small className="text-muted d-block"><i className="bi bi-arrow-up text-primary me-1"></i>Elevation</small>
-            <strong>{`${elevationFt.toFixed(0)} ft`}</strong>
-          </div>
-        </div>
-      </div>
-
-      {/* Expandable Details Section */}
-      {expanded && (
-        <div className="card-body">
-          {detailLoading && (
-            <p className="text-muted small" role="status">Loading details…</p>
-          )}
-
-          {detailError && (
-            <div className="alert alert-danger small" role="alert">
-              {detailError}
+          <span className={`badge ${activityCategory.colorClass} me-2`}>
+            <i className={`bi ${activityCategory.icon} me-1`} aria-hidden="true"></i>
+          </span>
+          <i className="bi bi-calendar3 me-1"></i>
+            {dateTime}
+        </summary>
+        <div className="accordion-body">
+          <h2>{activity.name}</h2>
+          {detailLoading && <p role="status">Loading details</p>}
+          {detailError && <p role="alert">{detailError}</p>}
+          <div className="row mb-2">
+            <div className="col text-center">
+              <small className="text-muted d-block"><i className="bi bi-signpost-2 text-primary me-1"></i>Distance</small>
+              <strong>{formatDistance(distanceMiles, false)}</strong>
             </div>
-          )}
+            <div className="col text-center">
+              <small className="text-muted d-block"><i className="bi bi-clock text-primary me-1"></i>Duration</small>
+              <strong>{formatDuration(durationMinutes)}</strong>
+            </div>
+            <div className="col text-center">
+              <small className="text-muted d-block"><i className="bi bi-speedometer2 text-primary me-1"></i>Avg Speed</small>
+              <strong>{formatSpeed(avgSpeedMph, false)}</strong>
+            </div>
+            <div className="col text-center">
+              <small className="text-muted d-block"><i className="bi bi-arrow-up text-primary me-1"></i>Elevation</small>
+              <strong>{`${elevationFt.toFixed(0)} ft`}</strong>
+            </div>
+          </div>
 
           {/* Route Map */}
           {coordinates.length > 0 && (
-            <div className="mb-4">
-              <h3 className="mb-3">
-                <i className="bi bi-geo-alt-fill me-2 text-info"></i>
-                Route Map
-              </h3>
-              <RouteMap coordinates={coordinates} height="475px" title={activity.name} />
-            </div>
+          <div className="row mb-2">
+            <h3>
+            <i className="bi bi-geo-alt-fill me-2 text-info"></i>
+            Route Map
+            </h3>
+            <RouteMap coordinates={coordinates} height="475px" title={activity.name} />
+          </div>
           )}
 
           {/* Detailed Stats */}
-          <div className="row g-3">
+          <div className="row mb-2">
             {activity.averageHeartrate !== null && (
               <div className="col">
                 <small className="text-muted d-block"><i className="bi bi-heart-pulse-fill me-2"></i>Avg Heart Rate</small>
@@ -167,14 +146,16 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
           </div>
 
           {detail?.description && (
-            <div className="mt-4">
+            <div className="row mb-4">
               <p><strong>Comments</strong></p>
               <p>{detail.description}</p>
             </div>
           )}
-        </div>
-      )}
+
+          </div>
+
+      </details>
     </div>
-    </div>  
+  </div>  
   );
 }

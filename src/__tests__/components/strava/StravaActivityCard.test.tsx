@@ -70,6 +70,27 @@ describe("StravaActivityCard", () => {
     expect(mocks.fetchStravaActivityDetail).not.toHaveBeenCalled();
   });
 
+  it("allows multiple activity details to stay open", async () => {
+    mocks.fetchStravaActivityDetail.mockResolvedValue(activityDetail);
+    const { container } = render(
+      <>
+        <StravaActivityCard activity={activity} />
+        <StravaActivityCard
+          activity={{ ...activity, id: 13, name: "Evening Ride" }}
+        />
+      </>,
+    );
+
+    const expandButtons = screen.getAllByRole("button", {
+      name: "Expand details",
+    });
+    fireEvent.click(expandButtons[0]);
+    fireEvent.click(expandButtons[1]);
+
+    expect(container.querySelectorAll("details[open]")).toHaveLength(2);
+    expect(await screen.findAllByText("A clear morning route.")).toHaveLength(2);
+  });
+
   it("loads detail on expansion and reuses it on later expansions", async () => {
     mocks.fetchStravaActivityDetail.mockResolvedValue(activityDetail);
     render(<StravaActivityCard activity={activity} />);
