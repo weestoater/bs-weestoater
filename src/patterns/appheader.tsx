@@ -85,7 +85,7 @@ export const Header = () => {
     setOpenGroup(null);
   };
   const renderLink = (item: NavigationItem, child = false) => {
-    const className = child ? "dropdown-item" : "nav-link";
+    const className = child ? "nav-link dropdown-item" : "nav-link";
     if (item.external) {
       try {
         const url = new URL(item.path);

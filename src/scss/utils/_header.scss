@@ -21,8 +21,9 @@
   li.nav-item {
     margin: 0 0.25rem;
     padding: 0;
-    a {
-      border: 3px solid transparent;
+    a,
+    button.nav-link {
+      border: 0.1875rem solid transparent;
       border-radius: 0.75rem;
       color: var(--theme-navbar-color);
       display: block;
@@ -42,10 +43,16 @@
 
       &.active {
         background: var(--theme-nav-active-bg) !important;
-        border: 3px solid var(--theme-nav-active-border) !important;
+        border: 0.1875rem solid var(--theme-nav-active-border) !important;
         color: var(--theme-nav-active-color) !important;
         font-weight: bold;
       }
+    }
+
+    button.nav-link {
+      background: transparent;
+      text-align: left;
+      width: 100%;
     }
   }
 }

@@ -2,25 +2,26 @@
 @use "utils/theme";
 @use "../../node_modules/bootstrap/scss/bootstrap.scss";
 
-.site-nav-group > .nav-link {
-  background: transparent;
-  border: 0;
-  text-align: left;
+.site-nav-group .dropdown-menu {
+  background-color: var(--theme-navbar-bg);
+  border: 0.0625rem solid var(--theme-border);
+  padding: 0;
 }
 
 .site-nav-group :focus-visible,
 .navbar-toggler:focus-visible {
-  outline: 0.1875rem solid #fff;
+  outline: 0.1875rem solid currentColor;
   outline-offset: 0.125rem;
 }
 
 .site-nav-group .dropdown-menu :focus-visible {
-  outline-color: #000;
   outline-offset: -0.1875rem;
 }
 
 @media (max-width: 61.999rem) {
   .site-nav-group .dropdown-menu {
+    border: 0;
+    margin-left: 1rem;
     position: static;
   }
 }
@@ -171,6 +172,7 @@ body {
 
 #root .navbar-toggler {
   border-color: var(--theme-navbar-color);
+  color: var(--theme-navbar-color);
 
   &:focus {
     box-shadow: 0 0 0 0.25rem rgba(33, 37, 41, 0.25);
