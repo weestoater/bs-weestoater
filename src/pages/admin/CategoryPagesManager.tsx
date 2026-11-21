@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { createNavigationService, getSupabaseClient } from "../../../backend/index.js";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import type { NavigationItem } from "../../types/weecms";
@@ -32,7 +33,7 @@ export const CategoryPagesManager = () => {
       getCategoryPages(true),
       createNavigationService(getSupabaseClient()).getNavigationItems({ includeHidden: true }),
     ]);
-    setPages(categories.filter((page) => !page.is_builtin));
+    setPages(categories);
     setGroups(navigation.filter((item) => item.is_group && !item.parent_id));
   }
 
@@ -149,15 +150,27 @@ export const CategoryPagesManager = () => {
       </section>
       <section aria-labelledby="category-pages-heading">
         <h2 id="category-pages-heading">Your category pages</h2>
+        {pages.some((page) => page.is_builtin) && (
+          <p>Existing pages keep their original layouts and URLs. Manage their content in{" "}
+            <Link to="/admin/articles">Articles</Link> and their links in{" "}
+            <Link to="/admin/navigation">Navigation</Link>.
+          </p>
+        )}
         {pages.length === 0 ? <p>No category pages created yet.</p> : (
           <ul className="list-group">
             {pages.map((page) => (
               <li key={page.id} className="list-group-item d-flex justify-content-between align-items-center">
-                <p className="mb-0"><strong>{page.title}</strong> — {page.name} — {
-                  !page.published ? "Draft" : page.publish_at && new Date(page.publish_at) > new Date() ? "Scheduled" : "Published"
-                }</p>
-                <button type="button" className="btn btn-outline-primary" onClick={() => edit(page)}
-                  aria-label={`Edit ${page.title}`}>Edit</button>
+                {page.is_builtin ? (
+                  <p className="mb-0"><strong>{page.name}</strong> — Existing page</p>
+                ) : (
+                  <>
+                    <p className="mb-0"><strong>{page.title}</strong> — {page.name} — {
+                      !page.published ? "Draft" : page.publish_at && new Date(page.publish_at) > new Date() ? "Scheduled" : "Published"
+                    }</p>
+                    <button type="button" className="btn btn-outline-primary" onClick={() => edit(page)}
+                      aria-label={`Edit ${page.title}`}>Edit</button>
+                  </>
+                )}
               </li>
             ))}
           </ul>

@@ -6,7 +6,7 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import { createSupabaseClient } from "../index.js";
+import { createSupabaseClient, DEFAULT_FOOTER_TEXT } from "../index.js";
 
 const { createSiteConfigService } = await import("../index.js");
 
@@ -32,8 +32,7 @@ const siteConfigData = {
     "We're currently performing maintenance. Please check back soon!",
   default_theme: "light",
   allowed_themes: ["light", "dark", "high-contrast", "gov-uk"],
-  footer_text:
-    "© 2026 Ian Burrett. Built with React, TypeScript, and Supabase.",
+  footer_text: DEFAULT_FOOTER_TEXT,
   footer_links: [
     // { label: "Privacy Policy", path: "/privacy" },
     // { label: "Terms of Service", path: "/terms" },

@@ -417,7 +417,7 @@ export interface SiteConfig {
   maintenance_message?: string;
   default_theme: "light" | "dark" | "high-contrast" | "gov-uk";
   allowed_themes: string[];
-  footer_text?: string;
+  footer_text?: string | null;
   footer_links: unknown[];
   updated_at: string;
   updated_by?: string;
@@ -648,6 +648,8 @@ export function createConfigService(
   supabaseClient: SupabaseClient,
 ): ConfigService;
 export function createConfigServiceFromEnv(): Promise<ConfigService>;
+
+export const DEFAULT_FOOTER_TEXT: string;
 
 export function createSiteConfigService(
   supabaseClient: SupabaseClient,

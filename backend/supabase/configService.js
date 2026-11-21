@@ -3,6 +3,8 @@
  * Manages global site configuration (singleton table)
  */
 
+import { DEFAULT_FOOTER_TEXT } from "../footerDefaults.js";
+
 /**
  * Creates config service with the provided Supabase client
  * @param {import('@supabase/supabase-js').SupabaseClient} supabaseClient
@@ -178,8 +180,7 @@ export function createConfigService(supabaseClient) {
       site_description:
         "Portfolio of Ian Burrett - Web Developer specializing in React, TypeScript, and accessible web design",
       default_theme: "light",
-      footer_text:
-        "© 2026 Ian Burrett. Built with React, TypeScript, and Supabase.",
+      footer_text: DEFAULT_FOOTER_TEXT,
     };
 
     return updateSiteConfig(defaultConfig);

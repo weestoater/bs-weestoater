@@ -4,6 +4,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import type { SiteConfig } from "../../types/weecms";
+import { footerTemplate, notifyFooterChanged, renderFooterText } from "../../utils/footer";
 
 const { createSiteConfigService } = await import("../../../backend/index.js");
 
@@ -51,7 +52,12 @@ export const SettingsManager = () => {
     try {
       const client = getSupabaseClient();
       const siteConfigService = createSiteConfigService(client);
-      await siteConfigService.updateSiteConfig(config, user?.id);
+      const saved = await siteConfigService.updateSiteConfig({
+        ...config,
+        footer_text: footerTemplate(config.footer_text),
+      }, user?.id);
+      setConfig(saved);
+      notifyFooterChanged(footerTemplate(saved.footer_text));
       setSuccessMessage("Settings saved successfully!");
 
       // Clear success message after 3 seconds
@@ -550,20 +556,19 @@ export const SettingsManager = () => {
                   id="footer_text"
                   className="form-control"
                   rows={2}
-                  value={config.footer_text || ""}
+                  value={config.footer_text ?? footerTemplate(null)}
                   onChange={(e) => updateField("footer_text", e.target.value)}
-                  placeholder="© 2026 Your Name. All rights reserved."
+                  aria-describedby="footer-text-help"
                 ></textarea>
-                <small className="text-muted">
-                  Supports HTML for links and formatting
-                </small>
+                <p id="footer-text-help" className="form-text">
+                  Supports safe HTML for links and formatting. Use <code>{"{{year}}"}</code> for the current year,{" "}
+                  <code>{"{{version}}"}</code> for the app version and <code>{"{{build}}"}</code> for the optional build number.
+                  Leave blank to restore the default.
+                </p>
+                <p className="mb-1">Preview:</p>
+                <p><small dangerouslySetInnerHTML={{ __html: renderFooterText(config.footer_text) }} /></p>
               </div>
 
-              <div className="alert alert-info">
-                <i className="bi bi-info-circle me-2"></i>
-                <strong>Footer Links:</strong> Coming soon - manage footer
-                navigation links
-              </div>
             </div>
           )}
         </div>

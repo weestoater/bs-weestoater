@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { CategoryPagesManager } from "../../pages/admin/CategoryPagesManager";
@@ -26,6 +26,22 @@ beforeEach(() => {
 });
 
 describe("category page administration", () => {
+  test("lists existing built-in pages without offering edits that would not affect them", async () => {
+    mocks.getCategoryPages.mockResolvedValue([
+      { id: "react", name: "React", slug: "react", title: "React", description: "", published: true, publish_at: null, is_builtin: true },
+      { id: "testing", name: "Testing", slug: "testing", title: "Testing guides", description: "", published: false, publish_at: null, is_builtin: false },
+    ]);
+    render(<MemoryRouter><CategoryPagesManager /></MemoryRouter>);
+
+    const builtIn = (await screen.findByText("React")).closest("li");
+    expect(builtIn).toHaveTextContent("Existing page");
+    expect(within(builtIn!).queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText(/Existing pages keep their original layouts and URLs/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Articles" })).toHaveAttribute("href", "/admin/articles");
+    expect(screen.getByRole("link", { name: "Navigation" })).toHaveAttribute("href", "/admin/navigation");
+    expect(screen.getByRole("button", { name: "Edit Testing guides" })).toBeInTheDocument();
+  });
+
   test("creates the category, page and navigation link together with scheduling", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><CategoryPagesManager /></MemoryRouter>);

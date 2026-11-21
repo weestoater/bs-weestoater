@@ -994,4 +994,14 @@ div.left.w10 {
   background: var(--theme-card-header-bg);
   color: var(--theme-card-header-color);
   border-top: 5px solid var(--theme-card-header-border);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+
+    &:hover {
+      color: inherit;
+      text-decoration-thickness: 0.125rem;
+    }
+  }
 }

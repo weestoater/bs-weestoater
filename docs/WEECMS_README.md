@@ -23,7 +23,10 @@ In the admin dashboard:
    navigation link together. New pages use `/#/topics/<slug>`; category names
    and slugs cannot be changed after creation, so existing article references
    and links remain stable. Page titles and descriptions can be edited.
-   Manage the navigation label separately in Navigation.
+   Manage the navigation label separately in Navigation. Built-in article
+   categories are listed as existing pages; their original layouts are not
+   edited in Category Pages. Manage their articles in Articles and their
+   navigation links in Navigation.
 3. Leave **Publish page** unchecked for a draft. To schedule a page, check it
    and set a future publication time in your local timezone. A draft or
    future-scheduled page and its link are unavailable to public visitors.
@@ -34,6 +37,24 @@ In the admin dashboard:
 The desktop dropdowns support pointer hover, clicking and keyboard use; the
 mobile menu uses expandable sections. Navigation data is loaded from Supabase;
 if loading fails, an error is displayed rather than showing stale links.
+
+## Footer settings
+
+Before deploying the configurable footer, apply
+`supabase/migrations/20261121141500_footer_defaults.sql` after the weeCMS
+site configuration table exists. It replaces the old seeded or blank footer
+with the current default, while preserving other saved footer text. Back up
+the database before applying it. A manually applied migration does not update
+the Supabase CLI migration history.
+
+In **Settings > Footer**, edit the text and save to update the public footer.
+Safe HTML links and inline formatting are supported; images, scripts and inline
+styles are removed when displayed. The tokens `{{year}}`,
+`{{version}}` and `{{build}}` insert the current year, app version and
+optional build number; `{{build}}` includes its separator and label when a
+build number is present. Leave the field blank and save to restore the
+default. Existing custom footer text will become visible once this feature
+is deployed.
 
 ## 📚 Documentation
 

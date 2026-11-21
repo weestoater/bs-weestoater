@@ -4,6 +4,8 @@
  */
 
 // Export configuration
+export { DEFAULT_FOOTER_TEXT } from "./footerDefaults.js";
+
 export {
   validateConfig,
   loadConfigFromEnv,

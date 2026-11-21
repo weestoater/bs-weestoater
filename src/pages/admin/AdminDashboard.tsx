@@ -43,6 +43,24 @@ export const AdminDashboard = () => {
       </div>
 
       <div className="row g-4">
+        {/* Articles Management */}
+        <div className="col-md-6 col-lg-4">
+          <div className="card h-100">
+            <div className="card-body">
+              <h3 className="card-title">
+                <i className="bi bi-newspaper me-2 text-success"></i>
+                Articles
+              </h3>
+              <p className="card-text">
+                Manage blog posts and articles across all categories
+              </p>
+              <Link to="/admin/articles" className="btn btn-success">
+                Manage Articles
+              </Link>
+            </div>
+          </div>
+        </div>
+
         {/* Books Management */}
         <div className="col-md-6 col-lg-4">
           <div className="card h-100">
@@ -61,47 +79,29 @@ export const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* Articles Management */}
         <div className="col-md-6 col-lg-4">
           <div className="card h-100">
             <div className="card-body">
-              <h3 className="card-title">
-                <i className="bi bi-newspaper me-2 text-success"></i>
-                Articles
-              </h3>
-              <p className="card-text">
-                Manage blog posts and articles across all categories
-              </p>
-              <Link to="/admin/articles" className="btn btn-success">
-                Manage Articles
-              </Link>
-            </div>
-
-            <div className="col-md-6 col-lg-4">
-              <div className="card h-100">
-                <div className="card-body">
-                  <h3 className="card-title"><i className="bi bi-collection me-2" aria-hidden="true"></i>Category Pages</h3>
-                  <p className="card-text">Create and publish article-category pages</p>
-                  <Link to="/admin/category-pages" className="btn btn-primary">Manage Category Pages</Link>
-                </div>
-              </div>
+              <h3 className="card-title"><i className="bi bi-collection me-2" aria-hidden="true"></i>Category Pages</h3>
+              <p className="card-text">Create and publish article-category pages</p>
+              <Link to="/admin/category-pages" className="btn btn-primary">Manage Category Pages</Link>
             </div>
           </div>
         </div>
 
-        {/* Slimming World Management */}
+        {/* Content Blocks Management */}
         <div className="col-md-6 col-lg-4">
           <div className="card h-100">
             <div className="card-body">
               <h3 className="card-title">
-                <i className="bi bi-heart-pulse me-2 text-danger"></i>
-                Slimming World
+                <i className="bi bi-layout-text-window me-2 text-info"></i>
+                Content Blocks
               </h3>
               <p className="card-text">
-                Manage weight tracking and weigh-in entries
+                Manage Home and About page content cards
               </p>
-              <Link to="/admin/slimming-world" className="btn btn-danger">
-                Manage Weigh-Ins
+              <Link to="/admin/content-blocks" className="btn btn-info">
+                Manage Content
               </Link>
             </div>
           </div>
@@ -125,19 +125,17 @@ export const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* Content Blocks Management */}
+        {/* Media Library */}
         <div className="col-md-6 col-lg-4">
           <div className="card h-100">
             <div className="card-body">
               <h3 className="card-title">
-                <i className="bi bi-layout-text-window me-2 text-info"></i>
-                Content Blocks
+                <i className="bi bi-images me-2 text-purple"></i>
+                Media
               </h3>
-              <p className="card-text">
-                Manage Home and About page content cards
-              </p>
-              <Link to="/admin/content-blocks" className="btn btn-info">
-                Manage Content
+              <p className="card-text">Manage images and media files</p>
+              <Link to="/admin/media" className="btn btn-primary">
+                Manage Media
               </Link>
             </div>
           </div>
@@ -179,17 +177,19 @@ export const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* Media Library */}
+        {/* Slimming World Management */}
         <div className="col-md-6 col-lg-4">
           <div className="card h-100">
             <div className="card-body">
               <h3 className="card-title">
-                <i className="bi bi-images me-2 text-purple"></i>
-                Media
+                <i className="bi bi-heart-pulse me-2 text-danger"></i>
+                Slimming World
               </h3>
-              <p className="card-text">Manage images and media files</p>
-              <Link to="/admin/media" className="btn btn-primary">
-                Manage Media
+              <p className="card-text">
+                Manage weight tracking and weigh-in entries
+              </p>
+              <Link to="/admin/slimming-world" className="btn btn-danger">
+                Manage Weigh-Ins
               </Link>
             </div>
           </div>

@@ -196,7 +196,7 @@ CREATE TABLE IF NOT EXISTS site_config (
   allowed_themes TEXT[] DEFAULT ARRAY['light', 'dark', 'high-contrast', 'gov-uk'],
   
   -- Footer
-  footer_text TEXT,
+  footer_text TEXT DEFAULT '© 2002 - {{year}} · All rights reserved · weestoater v.{{version}}{{build}}',
   footer_links JSONB DEFAULT '[]',
   
   -- Metadata
@@ -247,7 +247,7 @@ VALUES (
   'Front-end Development & Accessibility',
   'Portfolio of Ian Burrett - Web Developer specializing in React, TypeScript, and accessible web design',
   'light',
-  '© 2026 Ian Burrett. Built with React, TypeScript, and Supabase.'
+  '© 2002 - {{year}} · All rights reserved · weestoater v.{{version}}{{build}}'
 )
 ON CONFLICT (id) DO NOTHING;
 
