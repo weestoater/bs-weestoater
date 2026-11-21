@@ -65,7 +65,7 @@ describe("StravaActivityCard", () => {
     expect(screen.getByText("6.7 mph")).toBeInTheDocument();
     expect(screen.getByText("328 ft")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Expand details" }),
+      screen.getByRole("button", { name: /Expand details/ }),
     ).toHaveAttribute("aria-expanded", "false");
     expect(mocks.fetchStravaActivityDetail).not.toHaveBeenCalled();
   });
@@ -82,7 +82,7 @@ describe("StravaActivityCard", () => {
     );
 
     const expandButtons = screen.getAllByRole("button", {
-      name: "Expand details",
+      name: /Expand details/,
     });
     fireEvent.click(expandButtons[0]);
     fireEvent.click(expandButtons[1]);
@@ -95,7 +95,7 @@ describe("StravaActivityCard", () => {
     mocks.fetchStravaActivityDetail.mockResolvedValue(activityDetail);
     render(<StravaActivityCard activity={activity} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+    fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
 
     expect(await screen.findByText("422 kcal")).toBeInTheDocument();
     expect(screen.getByText("A clear morning route.")).toBeInTheDocument();
@@ -105,8 +105,8 @@ describe("StravaActivityCard", () => {
     expect(screen.getByRole("heading", { name: "Route Map" })).toBeInTheDocument();
     expect(mocks.decodePolyline).toHaveBeenLastCalledWith("summary-route");
 
-    fireEvent.click(screen.getByRole("button", { name: "Collapse details" }));
-    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+    fireEvent.click(screen.getByRole("button", { name: /Collapse details/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
     expect(mocks.fetchStravaActivityDetail).toHaveBeenCalledOnce();
   });
 
@@ -117,11 +117,11 @@ describe("StravaActivityCard", () => {
     mocks.fetchStravaActivityDetail.mockRejectedValue(error);
     render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+    fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(
-      screen.getByRole("button", { name: "Collapse details" }),
+      screen.getByRole("button", { name: /Collapse details/ }),
     ).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -134,12 +134,12 @@ describe("StravaActivityCard", () => {
     );
     render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+    fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Loading details",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Collapse details" }));
-    fireEvent.click(screen.getByRole("button", { name: "Expand details" }));
+    fireEvent.click(screen.getByRole("button", { name: /Collapse details/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
 
     expect(mocks.fetchStravaActivityDetail).toHaveBeenCalledOnce();
     resolveDetail(activityDetail);

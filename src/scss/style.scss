@@ -164,10 +164,69 @@ body {
   }
 }
 
+#root .text-muted {
+  color: var(--theme-muted) !important;
+}
+
+#root .text-secondary {
+  color: var(--theme-muted) !important;
+}
+
 #root .navbar {
   background-color: var(--theme-navbar-bg) !important;
   color: var(--theme-navbar-color);
   transition: background-color 300ms ease;
+}
+
+#root .ag-overlay-no-rows-center {
+  color: var(--theme-color) !important;
+}
+
+#root .btn-outline-primary {
+  border-color: var(--theme-link);
+  color: var(--theme-link);
+
+  &:hover,
+  &:focus {
+    background-color: var(--theme-link);
+    border-color: var(--theme-link);
+    color: var(--theme-card-bg);
+  }
+}
+
+[data-theme="dark"] #root .btn-outline-primary {
+  border-color: #79c0ff;
+  color: #79c0ff;
+
+  &:hover,
+  &:focus {
+    background-color: #1d70b8;
+    border-color: #1d70b8;
+    color: #ffffff;
+  }
+}
+
+[data-theme="dark"] {
+  .seasons-nav a,
+  .previous-seasons a {
+    color: #193549;
+  }
+
+  .seasons-nav a.active-class,
+  .previous-seasons a.active-class {
+    color: #ffffff;
+  }
+}
+
+#root .alert-info code {
+  background-color: transparent;
+  color: var(--theme-color) !important;
+}
+
+#root .alert-info {
+  background-color: var(--theme-blockquote-bg);
+  border-color: var(--theme-border);
+  color: var(--theme-color);
 }
 
 #root .navbar-toggler {
@@ -635,7 +694,6 @@ code {
           font-size: 0.875rem;
           font-style: italic;
           color: var(--theme-banner-text);
-          opacity: 0.9;
         }
       }
     }

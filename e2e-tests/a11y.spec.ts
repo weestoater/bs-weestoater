@@ -5,6 +5,7 @@ import {
   visitAccessibilityPage,
   wcagTags,
 } from "./a11y-pages";
+import { expectNoSeriousA11yViolations } from "./a11y-assertions";
 
 test.describe("Accessibility Tests for All Pages", () => {
   // Test each page for accessibility violations
@@ -15,6 +16,10 @@ test.describe("Accessibility Tests for All Pages", () => {
       const accessibilityScanResults = await new AxeBuilder({ page })
         .withTags(wcagTags)
         .analyze();
+      expectNoSeriousA11yViolations(
+        accessibilityScanResults.violations,
+        `${name} page`,
+      );
 
       // Log violations for debugging
       console.log(
@@ -49,6 +54,10 @@ test.describe("Accessibility Tests for All Pages", () => {
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(wcagTags)
       .analyze();
+    expectNoSeriousA11yViolations(
+      accessibilityScanResults.violations,
+      "Slimming World page",
+    );
 
     console.log(`\n=== SLIMMING WORLD PAGE ACCESSIBILITY ANALYSIS ===`);
     console.log(
@@ -91,6 +100,7 @@ test.describe("Accessibility Tests for All Pages", () => {
     const { violations } = await new AxeBuilder({ page })
       .withTags(wcagTags)
       .analyze();
+    expectNoSeriousA11yViolations(violations, "Strava page");
 
     expect(
       violations.filter(

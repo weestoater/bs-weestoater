@@ -75,7 +75,7 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
         <summary
           className="accordion-header"
           role="button"
-          aria-label={expanded ? 'Collapse details' : 'Expand details'}
+          aria-label={`${expanded ? 'Collapse' : 'Expand'} details ${dateTime}`}
           aria-expanded={expanded}
           onClick={() => {
             void handleExpand(!expanded);

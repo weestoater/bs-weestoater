@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.npm/
 dist
 dist-ssr
 *.local
@@ -31,12 +32,17 @@ public/data/strava/
 *.njsproj
 *.sln
 *.sw?
+.vs/
+*.stackdump
+dynamic-card-debug.json
 
 coverage
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/.lighthouseci/
+/lhci-reports/
 
 supabase-config/
 e2e-tests/visual.specs*

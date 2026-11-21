@@ -61,7 +61,7 @@ describe("Strava page", () => {
     expect(distanceLabels.length).toBeGreaterThan(0); // At least one card with Distance label
 
     // Check expand button exists and is initially collapsed
-    const expandButton = await screen.findByLabelText("Expand details");
+    const expandButton = await screen.findByLabelText(/Expand details/);
     expect(expandButton).toBeInTheDocument();
     expect(expandButton).toHaveAttribute("aria-expanded", "false");
 
