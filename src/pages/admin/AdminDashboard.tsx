@@ -76,6 +76,16 @@ export const AdminDashboard = () => {
                 Manage Articles
               </Link>
             </div>
+
+            <div className="col-md-6 col-lg-4">
+              <div className="card h-100">
+                <div className="card-body">
+                  <h3 className="card-title"><i className="bi bi-collection me-2" aria-hidden="true"></i>Category Pages</h3>
+                  <p className="card-text">Create and publish article-category pages</p>
+                  <Link to="/admin/category-pages" className="btn btn-primary">Manage Category Pages</Link>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

@@ -384,7 +384,7 @@ export interface NavigationItem {
   id: string;
   label: string;
   path: string;
-  parent_id?: string;
+  parent_id?: string | null;
   icon?: string;
   order_index: number;
   visible: boolean;
@@ -395,6 +395,8 @@ export interface NavigationItem {
   created_at: string;
   updated_at: string;
   children?: NavigationItem[];
+  is_group: boolean;
+  category_page_id?: string | null;
 }
 
 export interface SiteConfig {

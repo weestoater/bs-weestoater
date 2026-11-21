@@ -12,10 +12,12 @@ import { ImageUpload } from "../../components/admin/ImageUpload";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import { MediaPicker } from "../../components/admin/MediaPicker";
 import type { MediaLibraryItem } from "../../types/weecms";
+import { useArticleCategories } from "../../hooks/useArticleCategories";
 
 const { createDatabaseService } = await import("../../../backend/index.js");
 
 export const ArticleEditor = () => {
+  const { categories, loading: categoriesLoading, error: categoriesError } = useArticleCategories();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isEdit = id !== undefined && id !== "new";
@@ -374,11 +376,12 @@ export const ArticleEditor = () => {
                     onChange={handleChange}
                     required
                   >
-                    <option value="React">React</option>
-                    <option value="Agile">Agile</option>
-                    <option value="Accessibility">Accessibility</option>
-                    <option value="Landie">Landie</option>
+                    {formData.category && !categories.includes(formData.category) && (
+                      <option value={formData.category}>{formData.category}</option>
+                    )}
+                    {categories.map((category) => <option key={category} value={category}>{category}</option>)}
                   </select>
+                  {categoriesError && <p role="alert" className="text-danger">{categoriesError}</p>}
                 </div>
 
                 <div className="mb-3">
@@ -603,7 +606,7 @@ export const ArticleEditor = () => {
               <button
                 type="submit"
                 className="btn btn-primary btn-lg"
-                disabled={saving}
+                disabled={saving || categoriesLoading || !!categoriesError}
               >
                 {saving ? (
                   <>

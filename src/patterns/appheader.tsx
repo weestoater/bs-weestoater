@@ -1,87 +1,119 @@
-import { useState, useEffect } from "react";
-import {
-  Collapse,
-  Navbar,
-  NavbarToggler,
-  NavbarBrand,
-  Nav,
-  NavItem,
-  Button,
-} from "reactstrap";
-import { NavLink as RouterNavLink } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Collapse, Navbar, NavbarBrand, Nav, NavItem, Button } from "reactstrap";
+import { NavLink, useLocation } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import type { NavigationItem } from "../types/weecms";
-import {
-  getSupabaseClient,
-  createNavigationService,
-} from "../../backend/index.js";
-
-// Type assertion to fix HashLink typing issue
-const HashLinkSafe = HashLink as unknown as React.ComponentType<
-  Record<string, unknown>
->;
+import { getSupabaseClient, createNavigationService } from "../../backend/index.js";
+import { getCategoryPages } from "../utils/categoryPages";
 import wsIcon from "../assets/img/weestoater-icon.png";
 import { SettingsModal } from "../components/global/SettingsModal";
-// import { SearchBar } from "../components/global/SearchBar"; // Hidden pending expansion
+import { NAVIGATION_CHANGED_EVENT } from "../utils/navigationEvents";
 
-// Fallback navigation items (used if database is empty or error occurs)
-const fallbackItems = [
-  { label: "Home", path: "/home" },
-  { label: "About", path: "/about" },
-  { label: "A11y", path: "/a11y" },
-  { label: "Agile", path: "/agile" },
-  { label: "Books", path: "/books" },
-  { label: "Football", path: "/football" },
-  { label: "Landie", path: "/landie" },
-  { label: "React", path: "/react" },
-  { label: "SW", path: "/sw" },
-];
+const HashLinkSafe = HashLink as unknown as React.ComponentType<Record<string, unknown>>;
 
 export const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [navItems, setNavItems] =
-    useState<Array<{ label: string; path: string; icon?: string }>>(
-      fallbackItems,
-    );
-
-  const toggle = () => setIsOpen(!isOpen);
-  const closeMenu = () => setIsOpen(false);
-  const toggleSettings = () => setSettingsOpen(!settingsOpen);
-
-  const loadNavigation = async () => {
-    try {
-      const client = getSupabaseClient();
-      const navService = createNavigationService(client);
-      const items = await navService.getNavigationItems({
-        includeHidden: false,
-      });
-
-      if (items && items.length > 0) {
-        // Map database items to our simplified format
-        const mappedItems = items.map((item: NavigationItem) => ({
-          label: item.label,
-          path: item.path,
-          icon: item.icon,
-        }));
-        setNavItems(mappedItems);
-      } else {
-        // Use fallback if database is empty
-        console.log("Using fallback navigation - database is empty");
-      }
-    } catch (error) {
-      console.error("Failed to load navigation, using fallback:", error);
-      // Keep fallback items on error
-    }
-  };
+  const [items, setItems] = useState<NavigationItem[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const hoverOpened = useRef<string | null>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
+    let cancelled = false;
+    let requestId = 0;
+    async function loadNavigation() {
+      const currentRequest = ++requestId;
+      try {
+        const navService = createNavigationService(getSupabaseClient());
+        const navigation = await navService.getNavigationItems({ includeHidden: false });
+        const categories = navigation.some((item) => item.category_page_id || item.path.startsWith("/topics/"))
+          ? await getCategoryPages()
+          : [];
+        const publishedIds = new Set(categories.map((category) => category.id));
+        const publishedPaths = new Set(categories.filter((category) => !category.is_builtin).map((category) => `/topics/${category.slug}`));
+        if (!cancelled && currentRequest === requestId) {
+          setItems(navigation.filter((item) =>
+            (!item.category_page_id || publishedIds.has(item.category_page_id))
+            && (!item.path.startsWith("/topics/") || publishedPaths.has(item.path)),
+          ));
+          setError(null);
+        }
+      } catch (err) {
+        console.error("Failed to load navigation:", err);
+        if (!cancelled && currentRequest === requestId) {
+          setItems([]);
+          setError("Navigation could not be loaded. Please try again later.");
+        }
+      }
+    }
     loadNavigation();
-  }, []);
+    window.addEventListener(NAVIGATION_CHANGED_EVENT, loadNavigation);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(NAVIGATION_CHANGED_EVENT, loadNavigation);
+    };
+  }, [pathname]);
 
-  const handleThemeChange = (
-    newTheme: "light" | "dark" | "high-contrast" | "gov-uk",
-  ) => {
+  useEffect(() => {
+    if (!openGroup) return;
+    const closeOutside = (event: PointerEvent) => {
+      const nav = document.getElementById("main-navigation")?.closest("nav");
+      if (event.target instanceof Node && !nav?.contains(event.target)) setOpenGroup(null);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const group = document.getElementById(`nav-group-${openGroup}`)?.parentElement;
+      if (group?.contains(document.activeElement)) {
+        event.preventDefault();
+        group.querySelector("button")?.focus();
+      }
+      hoverOpened.current = null;
+      setOpenGroup(null);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [openGroup]);
+
+  const closeMenu = () => {
+    setIsOpen(false);
+    setOpenGroup(null);
+  };
+  const renderLink = (item: NavigationItem, child = false) => {
+    const className = child ? "dropdown-item" : "nav-link";
+    if (item.external) {
+      try {
+        const url = new URL(item.path);
+        if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Unsupported protocol");
+      } catch {
+        console.error(`Invalid external navigation URL for ${item.label}`);
+        return null;
+      }
+      return (
+        <a href={item.path} className={className} onClick={closeMenu}
+          target={item.new_window ? "_blank" : undefined}
+          rel={item.new_window ? "noopener noreferrer" : undefined}>
+          {item.icon && <i className={`${item.icon} me-1`} aria-hidden="true" />}{item.label}
+        </a>
+      );
+    }
+    if (!item.path.startsWith("/") || item.path.startsWith("//")) {
+      console.error(`Invalid internal navigation path for ${item.label}`);
+      return null;
+    }
+    return (
+      <NavLink to={item.path} end className={({ isActive }) => `${className}${isActive ? " active" : ""}`} onClick={closeMenu}>
+        {item.icon && <i className={`${item.icon} me-1`} aria-hidden="true" />}{item.label}
+      </NavLink>
+    );
+  };
+
+  const handleThemeChange = (newTheme: "light" | "dark" | "high-contrast" | "gov-uk") => {
     if (newTheme === "high-contrast") {
       document.documentElement.setAttribute("data-theme", "dark");
       document.documentElement.setAttribute("data-high-contrast", "true");
@@ -92,58 +124,73 @@ export const Header = () => {
     localStorage.setItem("weestoater:theme", newTheme);
   };
 
+  const roots = items.filter((item) => !item.parent_id);
   return (
     <>
-      <Navbar color="dark" dark expand="lg">
-        <HashLinkSafe to="#content" className="skip-link">
-          Skip to main content
-        </HashLinkSafe>
+      <Navbar color="dark" dark expand="lg" aria-label="Main navigation">
+        <HashLinkSafe to="#content" className="skip-link">Skip to main content</HashLinkSafe>
         <NavbarBrand>
           <img src={wsIcon} alt="weestoater logo" className="header-app-logo" />
           <span>weestoater</span>
         </NavbarBrand>
-        <NavbarToggler onClick={toggle} />
-        <Collapse isOpen={isOpen} navbar>
-          <Nav className="me-auto" navbar aria-label="Main navigation">
-            {navItems.map((item, key) => (
-              <NavItem key={key}>
-                <RouterNavLink
-                  to={item.path}
-                  end
-                  className={({ isActive }: { isActive: boolean }) =>
-                    isActive ? "active nav-link" : "nav-link"
-                  }
-                  onClick={closeMenu}
-                >
-                  {item.icon && <i className={`${item.icon} me-1`}></i>}
-                  {item.label}
-                </RouterNavLink>
-              </NavItem>
-            ))}
+        <button className="navbar-toggler" type="button" aria-label="Toggle navigation"
+          aria-expanded={isOpen} aria-controls="main-navigation"
+          onClick={() => { setIsOpen((open) => !open); setOpenGroup(null); }}>
+          <span className="navbar-toggler-icon" aria-hidden="true" />
+        </button>
+        <Collapse id="main-navigation" isOpen={isOpen} navbar>
+          <Nav className="me-auto" navbar>
+            {roots.map((item) => {
+              const children = items.filter((child) => child.parent_id === item.id);
+              if (!item.is_group && children.length === 0) return <NavItem key={item.id}>{renderLink(item)}</NavItem>;
+              if (children.length === 0) return null;
+              const expanded = openGroup === item.id;
+              return (
+                <NavItem key={item.id} className="dropdown site-nav-group"
+                  onMouseEnter={() => {
+                    if (window.matchMedia("(min-width: 62rem) and (hover: hover)").matches) {
+                      hoverOpened.current = item.id;
+                      setOpenGroup(item.id);
+                    }
+                  }}
+                  onMouseLeave={(event) => {
+                    hoverOpened.current = null;
+                    if (!event.currentTarget.contains(document.activeElement)) setOpenGroup(null);
+                  }}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(":hover")) setOpenGroup(null);
+                  }}>
+                  <button type="button" className="nav-link dropdown-toggle"
+                    aria-expanded={expanded} aria-controls={`nav-group-${item.id}`}
+                    onClick={() => {
+                      if (hoverOpened.current === item.id) {
+                        hoverOpened.current = null;
+                        setOpenGroup(item.id);
+                      } else {
+                        setOpenGroup((current) => current === item.id ? null : item.id);
+                      }
+                    }}>
+                    {item.label}
+                  </button>
+                  <ul id={`nav-group-${item.id}`} className={`dropdown-menu${expanded ? " show" : ""}`} hidden={!expanded}>
+                    {!item.is_group && <li>{renderLink(item, true)}</li>}
+                    {children.map((child) => <li key={child.id}>{renderLink(child, true)}</li>)}
+                  </ul>
+                </NavItem>
+              );
+            })}
           </Nav>
           <div className="ms-auto d-flex align-items-center gap-2">
-            {/* <SearchBar /> */}
-            <Button
-              color="link"
-              className="settings-button"
-              onClick={toggleSettings}
-              aria-label="Open accessibility settings"
-              title="Accessibility Settings"
-            >
-              <i
-                className="bi bi-universal-access-circle"
-                aria-hidden="true"
-              ></i>
+            <Button color="link" className="settings-button" onClick={() => setSettingsOpen((open) => !open)}
+              aria-label="Open accessibility settings" title="Accessibility Settings">
+              <i className="bi bi-universal-access-circle" aria-hidden="true" />
               <span className="settings-label">Settings</span>
             </Button>
           </div>
         </Collapse>
       </Navbar>
-      <SettingsModal
-        isOpen={settingsOpen}
-        toggle={toggleSettings}
-        onThemeChange={handleThemeChange}
-      />
+      {error && <p role="alert" className="alert alert-danger mb-0">{error}</p>}
+      <SettingsModal isOpen={settingsOpen} toggle={() => setSettingsOpen((open) => !open)} onThemeChange={handleThemeChange} />
     </>
   );
 };

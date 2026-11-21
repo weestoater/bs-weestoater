@@ -4,9 +4,11 @@ import { getSupabaseClient } from "../../../backend/index.js";
 import type { Article } from "../../interfaces/Article";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { useArticleCategories } from "../../hooks/useArticleCategories";
 const { createDatabaseService } = await import("../../../backend/index.js");
 
 export const ArticlesManager = () => {
+  const { categories: availableCategories, error: categoriesError } = useArticleCategories();
   useSEO({
     title: "Manage Articles",
     description: "Edit and manage article content",
@@ -138,7 +140,7 @@ export const ArticlesManager = () => {
     );
   }
 
-  const categories = ["all", "React", "Agile", "Accessibility", "Landie"];
+  const categories = ["all", ...new Set([...availableCategories, ...articles.map((article) => article.category)])];
 
   return (
     <div className="container mt-4 mb-5">
@@ -155,6 +157,7 @@ export const ArticlesManager = () => {
           </Link>
         }
       />
+      {categoriesError && <p role="alert" className="alert alert-danger">{categoriesError}</p>}
 
       <div className="row mb-3">
         <div className="col-md-6">

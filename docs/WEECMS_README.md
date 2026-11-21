@@ -2,6 +2,39 @@
 
 Welcome to **weeCMS** - a bespoke, lightweight content management system built specifically for BS WeeStaater using Supabase and React.
 
+## Navigation and category pages
+
+Before deploying the frontend, ensure the Strava and admin-security migrations
+have already been applied, then apply
+`supabase/migrations/20261121140000_navigation_categories.sql`. It also
+requires the existing weeCMS `navigation_items` table. Back up the database
+and review existing navigation before applying it: the first application
+groups the existing Home, About, Tech and Play links while retaining their
+URLs and any other navigation items. It does not create or alter specialist
+page content. Applying SQL manually in the dashboard does not update the
+Supabase CLI migration history.
+
+In the admin dashboard:
+
+1. Use **Navigation** to add or rename a dropdown group, change an item's
+   parent, reorder items within their group, or hide an item. Deleting a
+   group also deletes its navigation links; it does not delete category pages.
+2. Use **Category Pages** to create an article category, its page and its
+   navigation link together. New pages use `/#/topics/<slug>`; category names
+   and slugs cannot be changed after creation, so existing article references
+   and links remain stable. Page titles and descriptions can be edited.
+   Manage the navigation label separately in Navigation.
+3. Leave **Publish page** unchecked for a draft. To schedule a page, check it
+   and set a future publication time in your local timezone. A draft or
+   future-scheduled page and its link are unavailable to public visitors.
+   Article publishing remains independent of page publishing.
+4. Choose the new category when creating articles. Existing category pages
+   and specialist routes retain their current URLs.
+
+The desktop dropdowns support pointer hover, clicking and keyboard use; the
+mobile menu uses expandable sections. Navigation data is loaded from Supabase;
+if loading fails, an error is displayed rather than showing stale links.
+
 ## 📚 Documentation
 
 - **[Implementation Plan](./WEECMS_IMPLEMENTATION_PLAN.md)** - Complete roadmap with 7 phases

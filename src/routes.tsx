@@ -6,6 +6,9 @@ import { ProtectedRoute } from "./components/admin/ProtectedRoute";
 const HomePage = lazy(() =>
   import("./pages/Home").then((module) => ({ default: module.HomePage })),
 );
+const CategoryPage = lazy(() =>
+  import("./pages/CategoryPage").then((module) => ({ default: module.CategoryPage })),
+);
 const AboutPage = lazy(() =>
   import("./pages/About").then((module) => ({ default: module.AboutPage })),
 );
@@ -105,6 +108,9 @@ const ArticlesManager = lazy(() =>
     default: module.ArticlesManager,
   })),
 );
+const CategoryPagesManager = lazy(() =>
+  import("./pages/admin/CategoryPagesManager").then((module) => ({ default: module.CategoryPagesManager })),
+);
 const ArticleEditor = lazy(() =>
   import("./pages/admin/ArticleEditor").then((module) => ({
     default: module.ArticleEditor,
@@ -159,6 +165,7 @@ export const appRoutes = [
   { path: "/sw", element: <SlimmingWorld /> },
   { path: "/strava", element: <StravaPage /> },
   { path: "/garmin", element: <GarminActivities /> },
+  { path: "/topics/:slug", element: <CategoryPage /> },
   { path: "/icon-test", element: <IconTest /> },
   { path: "/admin/login", element: <AdminLogin /> },
   { path: "/admin", element: withProtectedRoute(<AdminDashboard />) },
@@ -197,6 +204,7 @@ export const appRoutes = [
     path: "/admin/articles",
     element: withProtectedRoute(<ArticlesManager />),
   },
+  { path: "/admin/category-pages", element: withProtectedRoute(<CategoryPagesManager />) },
   {
     path: "/admin/articles/new",
     element: withProtectedRoute(<ArticleEditor />),

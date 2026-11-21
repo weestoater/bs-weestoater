@@ -7,6 +7,7 @@ import {
 import type { NavigationItem } from "../../types/weecms";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { notifyNavigationChanged } from "../../utils/navigationEvents";
 
 export const NavigationManager = () => {
   useSEO({
@@ -38,13 +39,15 @@ export const NavigationManager = () => {
     loadItems();
   }, []);
 
-  const handleDelete = async (id: string, label: string) => {
-    if (!confirm(`Are you sure you want to delete "${label}"?`)) return;
+  const handleDelete = async (item: NavigationItem) => {
+    const hasChildren = items.some((child) => child.parent_id === item.id);
+    if (!confirm(`Delete "${item.label}"?${hasChildren ? " Its navigation links will also be deleted." : ""}`)) return;
 
     try {
       const client = getSupabaseClient();
       const navService = createNavigationService(client);
-      await navService.deleteNavigationItem(id);
+      await navService.deleteNavigationItem(item.id);
+      notifyNavigationChanged();
       await loadItems();
     } catch (err) {
       alert(
@@ -62,6 +65,7 @@ export const NavigationManager = () => {
       await navService.updateNavigationItem(item.id, {
         visible: !item.visible,
       });
+      notifyNavigationChanged();
       await loadItems();
     } catch (err) {
       alert(
@@ -72,24 +76,20 @@ export const NavigationManager = () => {
     }
   };
 
-  const moveUp = async (index: number) => {
-    if (index === 0) return;
+  const siblingsOf = (item: NavigationItem) =>
+    items.filter((candidate) => (candidate.parent_id || null) === (item.parent_id || null));
 
-    const newItems = [...items];
-    const temp = newItems[index];
-    newItems[index] = newItems[index - 1];
-    newItems[index - 1] = temp;
-
-    // Update order_index for both items
+  const moveItem = async (item: NavigationItem, direction: -1 | 1) => {
+    const siblings = siblingsOf(item);
+    const index = siblings.findIndex((candidate) => candidate.id === item.id);
+    const next = index + direction;
+    if (index < 0 || next < 0 || next >= siblings.length) return;
+    [siblings[index], siblings[next]] = [siblings[next], siblings[index]];
     try {
       const client = getSupabaseClient();
       const navService = createNavigationService(client);
-
-      await navService.reorderNavigationItems([
-        { id: newItems[index].id, order_index: index },
-        { id: newItems[index - 1].id, order_index: index - 1 },
-      ]);
-
+      await navService.reorderNavigationItems(siblings.map((sibling, order_index) => ({ id: sibling.id, order_index })));
+      notifyNavigationChanged();
       await loadItems();
     } catch (err) {
       alert(
@@ -100,33 +100,11 @@ export const NavigationManager = () => {
     }
   };
 
-  const moveDown = async (index: number) => {
-    if (index === items.length - 1) return;
-
-    const newItems = [...items];
-    const temp = newItems[index];
-    newItems[index] = newItems[index + 1];
-    newItems[index + 1] = temp;
-
-    // Update order_index for both items
-    try {
-      const client = getSupabaseClient();
-      const navService = createNavigationService(client);
-
-      await navService.reorderNavigationItems([
-        { id: newItems[index].id, order_index: index },
-        { id: newItems[index + 1].id, order_index: index + 1 },
-      ]);
-
-      await loadItems();
-    } catch (err) {
-      alert(
-        `Failed to reorder: ${
-          err instanceof Error ? err.message : "Unknown error"
-        }`,
-      );
-    }
-  };
+  const roots = items.filter((item) => !item.parent_id);
+  const orderedItems = [
+    ...roots.flatMap((root) => [root, ...items.filter((item) => item.parent_id === root.id)]),
+    ...items.filter((item) => item.parent_id && !items.some((parent) => parent.id === item.parent_id)),
+  ];
 
   if (loading) {
     return (
@@ -186,7 +164,7 @@ export const NavigationManager = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((item, index) => (
+                  {orderedItems.map((item) => (
                     <tr
                       key={item.id}
                       className={!item.visible ? "text-muted" : ""}
@@ -195,16 +173,18 @@ export const NavigationManager = () => {
                         <div className="btn-group btn-group-sm">
                           <button
                             className="btn btn-outline-secondary"
-                            onClick={() => moveUp(index)}
-                            disabled={index === 0}
+                            onClick={() => moveItem(item, -1)}
+                            disabled={siblingsOf(item).findIndex((sibling) => sibling.id === item.id) === 0}
+                            aria-label={`Move ${item.label} up`}
                             title="Move up"
                           >
                             <i className="bi bi-arrow-up"></i>
                           </button>
                           <button
                             className="btn btn-outline-secondary"
-                            onClick={() => moveDown(index)}
-                            disabled={index === items.length - 1}
+                            onClick={() => moveItem(item, 1)}
+                            disabled={siblingsOf(item).findIndex((sibling) => sibling.id === item.id) === siblingsOf(item).length - 1}
+                            aria-label={`Move ${item.label} down`}
                             title="Move down"
                           >
                             <i className="bi bi-arrow-down"></i>
@@ -216,6 +196,7 @@ export const NavigationManager = () => {
                       </td>
                       <td>
                         <strong>{item.label}</strong>
+                        {item.is_group && <span className="badge bg-secondary ms-2">Group</span>}
                         {item.parent_id && (
                           <span className="badge bg-secondary ms-2">
                             <i className="bi bi-arrow-return-right me-1"></i>
@@ -276,12 +257,14 @@ export const NavigationManager = () => {
                             to={`/admin/navigation/edit/${item.id}`}
                             className="btn btn-outline-primary"
                             title="Edit"
+                            aria-label={`Edit ${item.label}`}
                           >
                             <i className="bi bi-pencil-fill"></i>
                           </Link>
                           <button
                             className="btn btn-outline-danger"
-                            onClick={() => handleDelete(item.id, item.label)}
+                            onClick={() => handleDelete(item)}
+                            aria-label={`Delete ${item.label}`}
                             title="Delete"
                           >
                             <i className="bi bi-trash-fill"></i>

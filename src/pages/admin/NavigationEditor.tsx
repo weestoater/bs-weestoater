@@ -7,6 +7,7 @@ import {
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import type { NavigationItem } from "../../types/weecms";
+import { notifyNavigationChanged } from "../../utils/navigationEvents";
 
 export const NavigationEditor = () => {
   const { id } = useParams<{ id: string }>();
@@ -24,10 +25,12 @@ export const NavigationEditor = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [allItems, setAllItems] = useState<NavigationItem[]>([]);
+  const [categoryPageId, setCategoryPageId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     label: "",
     path: "",
+    is_group: false,
     parent_id: "",
     icon: "",
     order_index: 0,
@@ -53,7 +56,7 @@ export const NavigationEditor = () => {
       const data = await navService.getNavigationItems({ includeHidden: true });
       setAllItems(data || []);
     } catch (err) {
-      console.error("Failed to load navigation items:", err);
+      setError(err instanceof Error ? err.message : "Failed to load navigation items");
     }
   };
 
@@ -67,10 +70,12 @@ export const NavigationEditor = () => {
       const data = await navService.getNavigationItemById(id);
 
       if (!data) throw new Error("Navigation item not found");
+      setCategoryPageId(data.category_page_id ?? null);
 
       setFormData({
         label: data.label,
         path: data.path,
+        is_group: data.is_group,
         parent_id: data.parent_id || "",
         icon: data.icon || "",
         order_index: data.order_index,
@@ -93,13 +98,22 @@ export const NavigationEditor = () => {
     setError(null);
 
     try {
+      if (!formData.is_group && formData.external) {
+        const url = new URL(formData.path);
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          throw new Error("External links must use http or https.");
+        }
+      } else if (!formData.is_group && (!formData.path.startsWith("/") || formData.path.startsWith("//"))) {
+        throw new Error("Internal paths must start with a single /.");
+      }
       const client = getSupabaseClient();
       const navService = createNavigationService(client);
 
       const dataToSave = {
         label: formData.label,
-        path: formData.path,
-        parent_id: formData.parent_id || undefined,
+        path: formData.is_group ? "" : formData.path,
+        parent_id: formData.is_group ? null : formData.parent_id || null,
+        is_group: formData.is_group,
         icon: formData.icon || undefined,
         order_index: formData.order_index,
         visible: formData.visible,
@@ -117,6 +131,7 @@ export const NavigationEditor = () => {
         await navService.createNavigationItem(dataToSave);
       }
 
+      notifyNavigationChanged();
       navigate("/admin/navigation");
     } catch (err) {
       setError(
@@ -167,6 +182,12 @@ export const NavigationEditor = () => {
                 <h3 className="h5 mb-0">Navigation Item Details</h3>
               </div>
               <div className="card-body">
+                <div className="form-check mb-3">
+                  <input type="checkbox" id="is_group" className="form-check-input"
+                    checked={formData.is_group} disabled={isEdit}
+                    onChange={(e) => setFormData({ ...formData, is_group: e.target.checked, parent_id: "" })} />
+                  <label htmlFor="is_group" className="form-check-label">Navigation group (dropdown)</label>
+                </div>
                 <div className="mb-3">
                   <label htmlFor="label" className="form-label">
                     Label * <small className="text-muted">(Display text)</small>
@@ -183,7 +204,7 @@ export const NavigationEditor = () => {
                   />
                 </div>
 
-                <div className="mb-3">
+                {!formData.is_group && <div className="mb-3">
                   <label htmlFor="path" className="form-label">
                     Path * <small className="text-muted">(e.g., /about)</small>
                   </label>
@@ -197,8 +218,10 @@ export const NavigationEditor = () => {
                     }
                     placeholder="/about"
                     required
+                    readOnly={!!categoryPageId}
                   />
-                </div>
+                  {categoryPageId && <small className="text-muted">Category page URLs cannot be changed here.</small>}
+                </div>}
 
                 <div className="mb-3">
                   <label htmlFor="icon" className="form-label">
@@ -235,13 +258,14 @@ export const NavigationEditor = () => {
                     id="parent_id"
                     className="form-select"
                     value={formData.parent_id}
+                    disabled={formData.is_group}
                     onChange={(e) =>
                       setFormData({ ...formData, parent_id: e.target.value })
                     }
                   >
                     <option value="">None (Top Level)</option>
                     {allItems
-                      .filter((item) => item.id !== id)
+                      .filter((item) => item.id !== id && item.is_group && !item.parent_id)
                       .map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.label}

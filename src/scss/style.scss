@@ -2,6 +2,29 @@
 @use "utils/theme";
 @use "../../node_modules/bootstrap/scss/bootstrap.scss";
 
+.site-nav-group > .nav-link {
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.site-nav-group :focus-visible,
+.navbar-toggler:focus-visible {
+  outline: 0.1875rem solid #fff;
+  outline-offset: 0.125rem;
+}
+
+.site-nav-group .dropdown-menu :focus-visible {
+  outline-color: #000;
+  outline-offset: -0.1875rem;
+}
+
+@media (max-width: 61.999rem) {
+  .site-nav-group .dropdown-menu {
+    position: static;
+  }
+}
+
 // CSS Custom Properties for theming
 :root {
   --theme-banner-bg: #198754;
