@@ -95,6 +95,10 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: "./setupTest.ts",
+    reporters: ["default", "junit"],
+    outputFile: {
+      junit: "./coverage/junit.xml",
+    },
     exclude: ["node_modules", "dist", "e2e-tests/**"],
     // Performance optimizations
     pool: "forks", // More stable on Windows than threads
@@ -106,7 +110,7 @@ export default defineConfig({
         "<rootDir>/src/test-mocks/file-mock.ts",
     },
     coverage: {
-      reporter: ["text", "json", "html"],
+      reporter: ["text", "json", "html", "cobertura"],
       exclude: [
         "node_modules/",
         "cypress/",

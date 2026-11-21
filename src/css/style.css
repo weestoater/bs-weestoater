@@ -10,7 +10,7 @@
   --theme-link: #0d6efd;
   --theme-link-hover: #0a58ca;
   --theme-border: #e9ecef;
-  --theme-muted: #6c757d;
+  --theme-muted: #626b73;
   --theme-code-bg: #222222;
   --theme-blockquote-bg: #f8f9fa;
   --theme-blockquote-shadow: rgba(0, 0, 0, 0.08);
@@ -230,8 +230,9 @@ a.skip-link:hover, a.skip-link:focus-visible {
   margin: 0 0.25rem;
   padding: 0;
 }
-#root .navbar-nav li.nav-item a {
-  border: 3px solid transparent;
+#root .navbar-nav li.nav-item a,
+#root .navbar-nav li.nav-item button.nav-link {
+  border: 0.1875rem solid transparent;
   border-radius: 0.75rem;
   color: var(--theme-navbar-color);
   display: block;
@@ -240,17 +241,25 @@ a.skip-link:hover, a.skip-link:focus-visible {
   text-decoration: none;
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
-#root .navbar-nav li.nav-item a:focus, #root .navbar-nav li.nav-item a:hover {
+#root .navbar-nav li.nav-item a:focus, #root .navbar-nav li.nav-item a:hover,
+#root .navbar-nav li.nav-item button.nav-link:focus,
+#root .navbar-nav li.nav-item button.nav-link:hover {
   background: var(--theme-nav-hover-bg) !important;
   border-color: var(--theme-nav-hover-border) !important;
   color: var(--theme-nav-hover-color) !important;
   font-weight: bold;
 }
-#root .navbar-nav li.nav-item a.active {
+#root .navbar-nav li.nav-item a.active,
+#root .navbar-nav li.nav-item button.nav-link.active {
   background: var(--theme-nav-active-bg) !important;
-  border: 3px solid var(--theme-nav-active-border) !important;
+  border: 0.1875rem solid var(--theme-nav-active-border) !important;
   color: var(--theme-nav-active-color) !important;
   font-weight: bold;
+}
+#root .navbar-nav li.nav-item button.nav-link {
+  background: transparent;
+  text-align: left;
+  width: 100%;
 }
 
 .search-bar {
@@ -13169,6 +13178,29 @@ textarea.form-control-lg {
     display: none !important;
   }
 }
+.site-nav-group .dropdown-menu {
+  background-color: var(--theme-navbar-bg);
+  border: 0.0625rem solid var(--theme-border);
+  padding: 0;
+}
+
+.site-nav-group :focus-visible,
+.navbar-toggler:focus-visible {
+  outline: 0.1875rem solid currentColor;
+  outline-offset: 0.125rem;
+}
+
+.site-nav-group .dropdown-menu :focus-visible {
+  outline-offset: -0.1875rem;
+}
+
+@media (max-width: 61.999rem) {
+  .site-nav-group .dropdown-menu {
+    border: 0;
+    margin-left: 1rem;
+    position: static;
+  }
+}
 :root {
   --theme-banner-bg: #198754;
   --theme-banner-text: #ffffff;
@@ -13227,14 +13259,125 @@ body {
   text-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
+.accordion {
+  --bs-accordion-color: var(--theme-color);
+  --bs-accordion-bg: var(--theme-card-bg);
+  --bs-accordion-border-color: var(--theme-border);
+  --bs-accordion-btn-color: var(--theme-card-header-color);
+  --bs-accordion-btn-bg: var(--theme-card-header-bg);
+  --bs-accordion-active-color: var(--theme-card-header-color);
+  --bs-accordion-active-bg: var(--theme-card-header-bg);
+}
+.accordion .accordion-item > summary.accordion-header {
+  display: flex;
+  align-items: center;
+  padding: var(--bs-accordion-btn-padding-y) var(--bs-accordion-btn-padding-x);
+  color: var(--bs-accordion-btn-color);
+  background-color: var(--bs-accordion-btn-bg);
+  cursor: pointer;
+  list-style: none;
+  transition: var(--bs-accordion-transition);
+}
+.accordion .accordion-item > summary.accordion-header::-webkit-details-marker {
+  display: none;
+}
+.accordion .accordion-item > summary.accordion-header::after {
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: auto;
+  border-right: 0.125rem solid currentColor;
+  border-bottom: 0.125rem solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+  transition: var(--bs-accordion-btn-icon-transition);
+}
+.accordion .accordion-item > summary.accordion-header .badge .bi {
+  font-size: 1.5rem;
+  line-height: 1;
+  margin: 0 1rem 0 0;
+}
+.accordion .accordion-item[open] > summary.accordion-header {
+  color: var(--bs-accordion-active-color);
+  background-color: var(--bs-accordion-active-bg);
+}
+.accordion .accordion-item[open] > summary.accordion-header::after {
+  transform: rotate(225deg);
+}
+.accordion .accordion-body h2 {
+  font-size: 1.5rem;
+  font-family: inherit;
+  font-weight: 400;
+  margin-bottom: 0;
+}
+.accordion .accordion-body h3 {
+  font-size: 1.35rem;
+  font-family: inherit;
+  font-weight: 400;
+  margin-bottom: 0;
+}
+
+#root .text-muted {
+  color: var(--theme-muted) !important;
+}
+
+#root .text-secondary {
+  color: var(--theme-muted) !important;
+}
+
 #root .navbar {
   background-color: var(--theme-navbar-bg) !important;
   color: var(--theme-navbar-color);
   transition: background-color 300ms ease;
 }
 
+#root .ag-overlay-no-rows-center {
+  color: var(--theme-color) !important;
+}
+
+#root .btn-outline-primary {
+  border-color: var(--theme-link);
+  color: var(--theme-link);
+}
+#root .btn-outline-primary:hover, #root .btn-outline-primary:focus {
+  background-color: var(--theme-link);
+  border-color: var(--theme-link);
+  color: var(--theme-card-bg);
+}
+
+[data-theme=dark] #root .btn-outline-primary {
+  border-color: #79c0ff;
+  color: #79c0ff;
+}
+[data-theme=dark] #root .btn-outline-primary:hover, [data-theme=dark] #root .btn-outline-primary:focus {
+  background-color: #1d70b8;
+  border-color: #1d70b8;
+  color: #ffffff;
+}
+
+[data-theme=dark] .seasons-nav a,
+[data-theme=dark] .previous-seasons a {
+  color: #193549;
+}
+[data-theme=dark] .seasons-nav a.active-class,
+[data-theme=dark] .previous-seasons a.active-class {
+  color: #ffffff;
+}
+
+#root .alert-info code {
+  background-color: transparent;
+  color: var(--theme-color) !important;
+}
+
+#root .alert-info {
+  background-color: var(--theme-blockquote-bg);
+  border-color: var(--theme-border);
+  color: var(--theme-color);
+}
+
 #root .navbar-toggler {
   border-color: var(--theme-navbar-color);
+  color: var(--theme-navbar-color);
 }
 #root .navbar-toggler:focus {
   box-shadow: 0 0 0 0.25rem rgba(33, 37, 41, 0.25);
@@ -13590,7 +13733,7 @@ code {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 .garmin-activity-card .activities-list .activity-item .activity-icon {
-  font-size: 2rem;
+  font-size: 1.5rem;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -13639,7 +13782,6 @@ code {
   font-size: 0.875rem;
   font-style: italic;
   color: var(--theme-banner-text);
-  opacity: 0.9;
 }
 @media (max-width: 768px) {
   .garmin-activity-card .activity-stats-grid {
@@ -13928,6 +14070,14 @@ div.left.w10 {
   background: var(--theme-card-header-bg);
   color: var(--theme-card-header-color);
   border-top: 5px solid var(--theme-card-header-border);
+}
+#root footer a {
+  color: inherit;
+  text-decoration: underline;
+}
+#root footer a:hover {
+  color: inherit;
+  text-decoration-thickness: 0.125rem;
 }
 
 /*# sourceMappingURL=style.css.map */

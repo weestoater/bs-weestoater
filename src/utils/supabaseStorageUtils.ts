@@ -1,15 +1,31 @@
-import { SupabaseClient } from "@supabase/supabase-js";
-
 export interface UploadResult {
   publicUrl: string;
   storagePath: string;
+}
+
+interface SupabaseStorageClient {
+  storage: {
+    from: (bucket: string) => {
+      upload: (
+        path: string,
+        file: File,
+        options: { cacheControl: string; upsert: boolean },
+      ) => Promise<{
+        data: { path: string } | null;
+        error: { message: string } | null;
+      }>;
+      getPublicUrl: (path: string) => {
+        data: { publicUrl: string };
+      };
+    };
+  };
 }
 
 /**
  * Uploads a file to Supabase Storage and returns the public URL
  */
 export const uploadFileToSupabase = async (
-  supabase: SupabaseClient,
+  supabase: SupabaseStorageClient,
   bucket: string,
   folder: string,
   file: File,
@@ -27,6 +43,10 @@ export const uploadFileToSupabase = async (
   if (error) {
     console.error("Upload error:", error);
     throw new Error(error.message);
+  }
+
+  if (!data) {
+    throw new Error("Supabase Storage returned no upload result");
   }
 
   const {

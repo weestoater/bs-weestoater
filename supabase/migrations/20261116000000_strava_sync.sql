@@ -36,6 +36,7 @@ alter table public.strava_activities enable row level security;
 alter table public.strava_tokens enable row level security;
 alter table public.admins enable row level security;
 
+drop policy if exists "Public can read Strava activities" on public.strava_activities;
 create policy "Public can read Strava activities"
   on public.strava_activities
   for select

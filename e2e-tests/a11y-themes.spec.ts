@@ -6,6 +6,9 @@ import {
   visitAccessibilityPage,
   wcagTags,
 } from "./a11y-pages";
+import { expectNoSeriousA11yViolations } from "./a11y-assertions";
+
+test.use({ reducedMotion: "reduce" });
 
 test.describe("Accessibility Tests Across All Themes", () => {
   // Helper function to set theme
@@ -24,6 +27,8 @@ test.describe("Accessibility Tests Across All Themes", () => {
         document.documentElement.setAttribute("data-theme", theme);
       }, themeName.toLowerCase().replace(" ", "-"));
     }
+
+    await page.waitForTimeout(350);
   }
 
   // Test each page across all themes
@@ -38,6 +43,10 @@ test.describe("Accessibility Tests Across All Themes", () => {
         const accessibilityScanResults = await new AxeBuilder({ page })
           .withTags(wcagTags)
           .analyze();
+        expectNoSeriousA11yViolations(
+          accessibilityScanResults.violations,
+          `${name} page (${themeName})`,
+        );
 
         // Log violations for debugging
         console.log(
@@ -63,13 +72,33 @@ test.describe("Accessibility Tests Across All Themes", () => {
     });
   });
 
+  test("Not Found primary action remains accessible when focused in every theme", async ({
+    page,
+  }) => {
+    await visitAccessibilityPage(page, "/#/not-a-real-page");
+    const homeLink = page.getByRole("link", { name: /Go to Homepage/ });
+
+    for (const themeName of accessibilityThemes) {
+      await setTheme(page, themeName);
+      await homeLink.focus();
+
+      const accessibilityScanResults = await new AxeBuilder({ page })
+        .withTags(wcagTags)
+        .analyze();
+      expectNoSeriousA11yViolations(
+        accessibilityScanResults.violations,
+        `Focused Not Found action (${themeName})`,
+      );
+    }
+  });
+
   accessibilityThemes.forEach((themeName) => {
     test(`Expanded Strava activity details - ${themeName} theme accessibility`, async ({
       page,
     }) => {
       await visitAccessibilityPage(page, "/#/strava");
       await setTheme(page, themeName);
-      await page.getByRole("button", { name: "Expand details" }).click();
+      await page.locator("summary.accordion-header").first().click();
       await page
         .getByRole("heading", { name: "Accessibility Test Run" })
         .waitFor({ state: "visible" });
@@ -77,6 +106,10 @@ test.describe("Accessibility Tests Across All Themes", () => {
       const accessibilityScanResults = await new AxeBuilder({ page })
         .withTags(wcagTags)
         .analyze();
+      expectNoSeriousA11yViolations(
+        accessibilityScanResults.violations,
+        `Expanded Strava activity details (${themeName})`,
+      );
 
       expect(accessibilityScanResults.violations.length).toBeLessThanOrEqual(
         10,
