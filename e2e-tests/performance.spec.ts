@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { mockNavigation } from "./__tests__/navigation-fixture";
 
 test.describe("Performance and Error Handling", () => {
   test("lazy loading components load correctly", async ({ page }) => {
+    await mockNavigation(page);
     // Track all network requests (scripts AND fetch/module requests cover both
     // Vite dev-mode ESM imports and production hashed chunks)
     const requests: string[] = [];
@@ -14,25 +16,22 @@ test.describe("Performance and Error Handling", () => {
 
     // Visit homepage first
     await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
+    const initialRequestCount = requests.length;
 
     // Navigate to a lazy-loaded route
-    await page.getByRole("link", { name: "React" }).click();
-
-    // Wait for the page to be fully loaded
-    await page.waitForLoadState("networkidle");
+    const group = page.getByRole("button", { name: "Tech", exact: true });
+    await group.click();
+    await expect(group).toHaveAttribute("aria-expanded", "true");
+    await page.getByRole("link", { name: "React", exact: true }).click();
 
     // Verify the lazy-loaded component rendered — this is the definitive proof
     // that code-splitting and lazy loading are working correctly.
     await expect(page.locator("h1")).toContainText(/React/i);
 
-    // Additional check: at least some modules were fetched after initial load
-    // (covers both dev-mode .tsx URLs and production hashed chunk filenames)
-    const loadedModuleOrChunk = requests.some(
-      (url) =>
-        url.includes("React") ||
-        url.includes("react") ||
-        url.includes(".tsx") ||
-        url.includes(".js"),
+    // Cover both dev-mode modules and production hashed chunks.
+    const loadedModuleOrChunk = requests.slice(initialRequestCount).some(
+      (url) => /\/React(?:-[^/]+)?\.(?:tsx|js)$/.test(new URL(url).pathname),
     );
     expect(loadedModuleOrChunk).toBeTruthy();
   });

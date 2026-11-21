@@ -1,11 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-
-const navigation = [
-  { id: "home", label: "Home", path: "/home", parent_id: null, is_group: false, visible: true },
-  { id: "tech", label: "Tech", path: "", parent_id: null, is_group: true, visible: true },
-  { id: "react", label: "React", path: "/react", parent_id: "tech", is_group: false, visible: true },
-];
+import { mockNavigation } from "./navigation-fixture";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -34,16 +29,18 @@ for (const viewport of [
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.route("**/*", async (route) => {
       const url = new URL(route.request().url());
-      if (url.pathname === "/rest/v1/navigation_items") {
-        await route.fulfill({ json: navigation });
-      } else if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+      if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
         await route.continue();
       } else {
         await route.abort();
       }
     });
+    await mockNavigation(page);
 
     await page.goto("/");
+    await page.addStyleTag({
+      content: "*, *::before, *::after { transition: none !important; animation: none !important; }",
+    });
     if (viewport.name === "mobile") {
       await page.getByRole("button", { name: "Toggle navigation" }).click();
     }
@@ -51,7 +48,7 @@ for (const viewport of [
     const home = page.getByRole("link", { name: "Home", exact: true });
     const group = page.getByRole("button", { name: "Tech" });
     await expect(home).toBeVisible();
-    const child = page.getByRole("link", { name: "React", exact: true });
+    const child = page.getByRole("link", { name: "A11y", exact: true });
 
     for (const theme of ["light", "dark", "gov-uk", "high-contrast"]) {
       await page.evaluate((selectedTheme) => {

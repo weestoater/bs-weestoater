@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { mockNavigation } from "./__tests__/navigation-fixture";
 
 test.describe("Navigation and Basic Content", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockNavigation(page);
+  });
+
   test("homepage loads with correct title", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/weestoater/);
@@ -13,15 +18,20 @@ test.describe("Navigation and Basic Content", () => {
     // Test navigation links
     const navLinks = [
       { text: "About", url: "/about" },
-      { text: "A11y", url: "/a11y" },
-      { text: "Agile", url: "/agile" },
-      { text: "Football", url: "/football" },
-      { text: "Landie", url: "/landie" },
-      { text: "React", url: "/react" },
+      { text: "A11y", url: "/a11y", group: "Tech" },
+      { text: "Agile", url: "/agile", group: "Tech" },
+      { text: "Football", url: "/football", group: "Play" },
+      { text: "Landie", url: "/landie", group: "Play" },
+      { text: "React", url: "/react", group: "Tech" },
     ];
 
     for (const link of navLinks) {
-      await page.getByRole("link", { name: link.text }).click();
+      if (link.group) {
+        const group = page.getByRole("button", { name: link.group, exact: true });
+        await group.click();
+        await expect(group).toHaveAttribute("aria-expanded", "true");
+      }
+      await page.getByRole("link", { name: link.text, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(link.url));
       await expect(page.locator("h1")).toBeVisible();
     }
