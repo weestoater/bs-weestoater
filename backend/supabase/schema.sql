@@ -47,20 +47,18 @@ CREATE POLICY "Books are publicly readable"
   ON books FOR SELECT
   USING (published = TRUE);
 
--- Admin write access (you can modify this based on your auth setup)
--- For now, we'll allow authenticated users to manage books
--- You should restrict this to admin role in production
+-- Admin write access
 CREATE POLICY "Only admins can insert books"
   ON books FOR INSERT
-  WITH CHECK (auth.role() = 'authenticated');
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Only admins can update books"
   ON books FOR UPDATE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Only admins can delete books"
   ON books FOR DELETE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- ============================================================================
 -- FUNCTIONS
@@ -175,15 +173,15 @@ CREATE POLICY "Articles are publicly readable"
 -- Admin write access
 CREATE POLICY "Only admins can insert articles"
   ON articles FOR INSERT
-  WITH CHECK (auth.role() = 'authenticated');
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Only admins can update articles"
   ON articles FOR UPDATE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Only admins can delete articles"
   ON articles FOR DELETE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- Function to automatically update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_articles_updated_at()

@@ -77,7 +77,7 @@ CREATE POLICY "Content blocks are publicly readable"
 
 CREATE POLICY "Only admins can manage content blocks"
   ON content_blocks FOR ALL
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- Auto-update timestamp trigger
 CREATE OR REPLACE FUNCTION update_content_blocks_updated_at()
@@ -142,7 +142,7 @@ CREATE POLICY "Navigation items are publicly readable"
 
 CREATE POLICY "Only admins can manage navigation"
   ON navigation_items FOR ALL
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- Auto-update timestamp trigger
 CREATE OR REPLACE FUNCTION update_navigation_items_updated_at()
@@ -217,7 +217,7 @@ CREATE POLICY "Site config is publicly readable"
 
 CREATE POLICY "Only admins can update site config"
   ON site_config FOR ALL
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- Auto-update timestamp trigger
 CREATE OR REPLACE FUNCTION update_site_config_updated_at()
@@ -302,7 +302,7 @@ CREATE POLICY "Pages are publicly readable"
 
 CREATE POLICY "Only admins can manage pages"
   ON pages FOR ALL
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- Auto-update timestamp trigger
 CREATE OR REPLACE FUNCTION update_pages_updated_at()
@@ -375,7 +375,7 @@ CREATE POLICY "Media library is publicly readable"
 
 CREATE POLICY "Only admins can manage media"
   ON media_library FOR ALL
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- ============================================================================
 -- 6. CV ENTRIES
@@ -428,7 +428,7 @@ CREATE POLICY "CV entries are publicly readable"
 
 CREATE POLICY "Only admins can manage CV entries"
   ON cv_entries FOR ALL
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- Auto-update timestamp trigger
 CREATE OR REPLACE FUNCTION update_cv_entries_updated_at()
@@ -486,7 +486,7 @@ DROP POLICY IF EXISTS "Only admins can read activity log" ON activity_log;
 
 CREATE POLICY "Only admins can read activity log"
   ON activity_log FOR SELECT
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- ============================================================================
 -- HELPER VIEWS

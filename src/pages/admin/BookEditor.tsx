@@ -6,6 +6,7 @@ import { useSEO } from "../../utils/useSEO";
 import { ImageUpload } from "../../components/admin/ImageUpload";
 import { createTinyMCEConfig } from "../../utils/tinymceHelpers";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { sanitizeHtml } from "../../utils/sanitizeHtml";
 
 const { createDatabaseService } = await import("../../../backend/index.js");
 
@@ -310,7 +311,7 @@ export const BookEditor = () => {
               {formData.description ? (
                 <div
                   className="small"
-                  dangerouslySetInnerHTML={{ __html: formData.description }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(formData.description) }}
                 />
               ) : (
                 <p className="small text-muted">

@@ -6,6 +6,7 @@
 
 import { ArticleMeta } from "../global/ArticleMeta";
 import type { ContentBlock as ContentBlockType } from "../../types/weecms";
+import { sanitizeHtml } from "../../utils/sanitizeHtml";
 
 interface ContentBlockProps {
   block: ContentBlockType;
@@ -50,7 +51,7 @@ export const ContentBlock = ({ block }: ContentBlockProps) => {
           />
         )}
         {excerpt && <p className="lead">{excerpt}</p>}
-        <div dangerouslySetInnerHTML={{ __html: content }} />
+        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }} />
       </div>
     </div>
   );

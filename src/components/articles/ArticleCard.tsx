@@ -1,5 +1,6 @@
 import type { Article } from "../../interfaces/Article";
 import { ArticleMeta } from "../global/ArticleMeta";
+import { sanitizeHtml } from "../../utils/sanitizeHtml";
 
 interface ArticleCardProps {
   article: Article;
@@ -43,12 +44,12 @@ export const ArticleCard = ({
         {showExcerpt && article.excerpt && (
           <div
             className="article-excerpt mb-3"
-            dangerouslySetInnerHTML={{ __html: article.excerpt }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.excerpt) }}
           />
         )}
         <div
           className="article-content"
-          dangerouslySetInnerHTML={{ __html: article.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
         />
       </div>
     </div>

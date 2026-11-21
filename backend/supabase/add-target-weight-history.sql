@@ -45,15 +45,15 @@ CREATE POLICY "Slimming World target weights are publicly readable"
 
 CREATE POLICY "Only admins can insert target weights"
   ON slimming_world_target_weights FOR INSERT
-  WITH CHECK (auth.role() = 'authenticated');
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Only admins can update target weights"
   ON slimming_world_target_weights FOR UPDATE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Only admins can delete target weights"
   ON slimming_world_target_weights FOR DELETE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- ============================================================================
 -- HELPER FUNCTION: Get Target Weight for a Specific Date

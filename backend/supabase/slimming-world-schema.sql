@@ -46,20 +46,19 @@ CREATE POLICY "Slimming World profiles are publicly readable"
   ON slimming_world_profiles FOR SELECT
   USING (is_active = TRUE);
 
--- Admin write access (restrict to authenticated users)
+-- Admin write access
 -- Note: Service role bypasses RLS, so migrations work without these policies
--- Modify these policies based on your authentication setup
 CREATE POLICY "Only admins can insert profiles"
   ON slimming_world_profiles FOR INSERT
-  WITH CHECK (auth.role() = 'authenticated');
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Only admins can update profiles"
   ON slimming_world_profiles FOR UPDATE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Only admins can delete profiles"
   ON slimming_world_profiles FOR DELETE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- ============================================================================
 -- 2. SLIMMING WORLD ENTRIES TABLE
@@ -106,15 +105,15 @@ CREATE POLICY "Slimming World entries are publicly readable"
 -- Modify these policies based on your authentication setup
 CREATE POLICY "Only admins can insert entries"
   ON slimming_world_entries FOR INSERT
-  WITH CHECK (auth.role() = 'authenticated');
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Only admins can update entries"
   ON slimming_world_entries FOR UPDATE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Only admins can delete entries"
   ON slimming_world_entries FOR DELETE
-  USING (auth.role() = 'authenticated');
+  USING (public.is_strava_admin());
 
 -- ============================================================================
 -- FUNCTIONS

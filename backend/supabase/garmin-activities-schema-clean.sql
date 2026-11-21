@@ -42,15 +42,15 @@ CREATE POLICY "Activities are publicly readable"
 
 CREATE POLICY "Allow all inserts"
   ON garmin_activities FOR INSERT
-  WITH CHECK (TRUE);
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Allow all updates"
   ON garmin_activities FOR UPDATE
-  USING (TRUE);
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Allow all deletes"
   ON garmin_activities FOR DELETE
-  USING (TRUE);
+  USING (public.is_strava_admin());
 
 -- Create function for updated_at
 CREATE OR REPLACE FUNCTION update_garmin_activities_updated_at()

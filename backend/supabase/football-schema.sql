@@ -121,25 +121,25 @@ CREATE POLICY "Enable read access for all users" ON football_match_cards FOR SEL
 CREATE POLICY "Enable read access for all users" ON football_season_stats FOR SELECT USING (true);
 
 -- Authenticated users can insert/update/delete
-CREATE POLICY "Enable insert for authenticated users" ON football_seasons FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Enable update for authenticated users" ON football_seasons FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Enable delete for authenticated users" ON football_seasons FOR DELETE USING (auth.role() = 'authenticated');
+CREATE POLICY "Enable insert for authenticated users" ON football_seasons FOR INSERT WITH CHECK (public.is_strava_admin());
+CREATE POLICY "Enable update for authenticated users" ON football_seasons FOR UPDATE USING (public.is_strava_admin());
+CREATE POLICY "Enable delete for authenticated users" ON football_seasons FOR DELETE USING (public.is_strava_admin());
 
-CREATE POLICY "Enable insert for authenticated users" ON football_matches FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Enable update for authenticated users" ON football_matches FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Enable delete for authenticated users" ON football_matches FOR DELETE USING (auth.role() = 'authenticated');
+CREATE POLICY "Enable insert for authenticated users" ON football_matches FOR INSERT WITH CHECK (public.is_strava_admin());
+CREATE POLICY "Enable update for authenticated users" ON football_matches FOR UPDATE USING (public.is_strava_admin());
+CREATE POLICY "Enable delete for authenticated users" ON football_matches FOR DELETE USING (public.is_strava_admin());
 
-CREATE POLICY "Enable insert for authenticated users" ON football_match_goals FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Enable update for authenticated users" ON football_match_goals FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Enable delete for authenticated users" ON football_match_goals FOR DELETE USING (auth.role() = 'authenticated');
+CREATE POLICY "Enable insert for authenticated users" ON football_match_goals FOR INSERT WITH CHECK (public.is_strava_admin());
+CREATE POLICY "Enable update for authenticated users" ON football_match_goals FOR UPDATE USING (public.is_strava_admin());
+CREATE POLICY "Enable delete for authenticated users" ON football_match_goals FOR DELETE USING (public.is_strava_admin());
 
-CREATE POLICY "Enable insert for authenticated users" ON football_match_cards FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Enable update for authenticated users" ON football_match_cards FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Enable delete for authenticated users" ON football_match_cards FOR DELETE USING (auth.role() = 'authenticated');
+CREATE POLICY "Enable insert for authenticated users" ON football_match_cards FOR INSERT WITH CHECK (public.is_strava_admin());
+CREATE POLICY "Enable update for authenticated users" ON football_match_cards FOR UPDATE USING (public.is_strava_admin());
+CREATE POLICY "Enable delete for authenticated users" ON football_match_cards FOR DELETE USING (public.is_strava_admin());
 
-CREATE POLICY "Enable insert for authenticated users" ON football_season_stats FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Enable update for authenticated users" ON football_season_stats FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Enable delete for authenticated users" ON football_season_stats FOR DELETE USING (auth.role() = 'authenticated');
+CREATE POLICY "Enable insert for authenticated users" ON football_season_stats FOR INSERT WITH CHECK (public.is_strava_admin());
+CREATE POLICY "Enable update for authenticated users" ON football_season_stats FOR UPDATE USING (public.is_strava_admin());
+CREATE POLICY "Enable delete for authenticated users" ON football_season_stats FOR DELETE USING (public.is_strava_admin());
 
 -- ============================================================================
 -- TRIGGERS: Auto-update timestamps

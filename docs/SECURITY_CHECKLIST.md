@@ -1,5 +1,43 @@
 # Security Checklist
 
+## Admin authorization and rich HTML
+
+The admin UI and database policies use the existing `public.admins` allowlist
+and `public.is_strava_admin()` function. Authentication alone does not grant
+admin access. Service-role operations bypass RLS; keep that key server-side.
+
+Before deploying the frontend changes, use the Supabase SQL Editor to confirm
+that each intended administrator's Auth user ID is in `public.admins`. An
+authorized database operator can add an existing user by ID:
+
+```sql
+insert into public.admins (user_id)
+values ('00000000-0000-0000-0000-000000000000')
+on conflict (user_id) do nothing;
+```
+
+Replace the example UUID with the actual administrator's Auth user ID. Never
+allow ordinary users to manage this table. Apply the Strava migration first,
+then apply `supabase/migrations/20261121130000_admin_security.sql` after the
+legacy application tables have been created. Deploying code alone does not
+change the live database. Reapply the security migration if a legacy table is
+created later, and audit deployed policies and grants for tables outside its
+explicit list.
+
+The migration adds restrictive write policies even when older permissive
+policies exist, and protects draft or scheduled content from non-admin reads.
+It preserves public reads for the existing public data. It also restricts
+writes to the `images` storage bucket without changing policies for other
+buckets. Verify anonymous, non-admin, admin and service-role access after
+deployment. The Garmin sync and database migration scripts require
+`SUPABASE_SERVICE_ROLE_KEY` in the local, gitignored `.env`; do not use a
+`VITE_` variable for this secret or expose it in browser code.
+
+Article content, content blocks, book descriptions and the book preview are
+sanitized at the rendering boundary with DOMPurify. Unsupported or unsafe HTML
+may be removed; review existing rich content after deployment, particularly
+embedded media. Sanitization does not replace database authorization.
+
 ## Credentials Management
 
 ### ✅ Implemented

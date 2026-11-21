@@ -133,13 +133,11 @@ async function main() {
       // Check for Supabase credentials
       const supabaseUrl =
         process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-      const supabaseKey =
-        process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
       if (!supabaseUrl || !supabaseKey) {
-        console.log("\n⚠️  Warning: Supabase credentials not found in .env");
-        console.log(
-          "   Skipping Supabase sync. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to enable.\n",
+        throw new Error(
+          "Supabase sync requires SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY in .env.",
         );
       } else {
         console.log("\n🔌 Connecting to Supabase...");

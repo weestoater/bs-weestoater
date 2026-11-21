@@ -6,7 +6,7 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import { getSupabaseClient } from "../index.js";
+import { createSupabaseClient } from "../index.js";
 
 const { createSiteConfigService } = await import("../index.js");
 
@@ -43,7 +43,13 @@ const siteConfigData = {
 async function migrateSiteConfig() {
   console.log("🚀 Starting site configuration migration...");
 
-  const client = getSupabaseClient();
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is required to migrate site configuration.");
+  }
+  const client = createSupabaseClient({
+    url: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+    anonKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
   const siteConfigService = createSiteConfigService(client);
 
   try {

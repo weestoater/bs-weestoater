@@ -64,23 +64,15 @@ async function migrateSlimmingWorldData() {
 
     // Use SERVICE_ROLE key for migrations to bypass RLS
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const anonKey =
-      process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
     const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 
     if (!serviceKey) {
-      console.warn("⚠️  WARNING: SUPABASE_SERVICE_ROLE_KEY not found!");
-      console.warn(
-        "    Using anon key, but this may fail due to RLS policies.",
-      );
-      console.warn(
-        "    Add SUPABASE_SERVICE_ROLE_KEY to your .env file for migrations.\n",
-      );
+      throw new Error("SUPABASE_SERVICE_ROLE_KEY is required to migrate Slimming World data.");
     }
 
     const supabase = createSupabaseClient({
       url: url,
-      anonKey: serviceKey || anonKey, // Use service key if available, fallback to anon
+      anonKey: serviceKey,
     });
 
     const dbService = createDatabaseService(supabase);

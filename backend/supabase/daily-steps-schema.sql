@@ -31,15 +31,15 @@ CREATE POLICY "Steps are publicly readable"
 
 CREATE POLICY "Allow all inserts on steps"
   ON daily_steps FOR INSERT
-  WITH CHECK (TRUE);
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Allow all updates on steps"
   ON daily_steps FOR UPDATE
-  USING (TRUE);
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Allow all deletes on steps"
   ON daily_steps FOR DELETE
-  USING (TRUE);
+  USING (public.is_strava_admin());
 
 -- Create function for updated_at
 CREATE OR REPLACE FUNCTION update_daily_steps_updated_at()

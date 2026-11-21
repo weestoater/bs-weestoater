@@ -45,20 +45,18 @@ CREATE POLICY "Activities are publicly readable"
   ON garmin_activities FOR SELECT
   USING (TRUE);
 
--- Allow all write operations for sync scripts and admin
--- Note: For a personal project with your own fitness data, this is acceptable
--- If you need more security, use Supabase service role key for sync operations
+-- Only allow administrators to write. Sync scripts use the service role.
 CREATE POLICY "Allow all inserts"
   ON garmin_activities FOR INSERT
-  WITH CHECK (TRUE);
+  WITH CHECK (public.is_strava_admin());
 
 CREATE POLICY "Allow all updates"
   ON garmin_activities FOR UPDATE
-  USING (TRUE);
+  USING (public.is_strava_admin());
 
 CREATE POLICY "Allow all deletes"
   ON garmin_activities FOR DELETE
-  USING (TRUE);
+  USING (public.is_strava_admin());
 
 -- ============================================================================
 -- FUNCTIONS

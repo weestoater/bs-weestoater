@@ -4,6 +4,7 @@ import { getSupabaseClient } from "../../backend/index.js";
 import { createDatabaseService } from "../../backend/index.js";
 import { useDataFetch } from "../hooks/useDataFetch";
 import type { Book } from "../interfaces/Book";
+import { sanitizeHtml } from "../utils/sanitizeHtml";
 
 export const BooksPage = () => {
   const {
@@ -67,7 +68,7 @@ export const BooksPage = () => {
                   <p>
                     <small>by {book.author}</small>
                   </p>
-                  <div dangerouslySetInnerHTML={{ __html: book.description }} />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(book.description) }} />
                 </div>
               </div>
             </div>

@@ -36,9 +36,9 @@ ALTER TABLE football_players ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Enable read access for all users" ON football_players FOR SELECT USING (true);
 
 -- Authenticated users can insert/update/delete
-CREATE POLICY "Enable insert for authenticated users" ON football_players FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Enable update for authenticated users" ON football_players FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Enable delete for authenticated users" ON football_players FOR DELETE USING (auth.role() = 'authenticated');
+CREATE POLICY "Enable insert for authenticated users" ON football_players FOR INSERT WITH CHECK (public.is_strava_admin());
+CREATE POLICY "Enable update for authenticated users" ON football_players FOR UPDATE USING (public.is_strava_admin());
+CREATE POLICY "Enable delete for authenticated users" ON football_players FOR DELETE USING (public.is_strava_admin());
 
 -- ============================================================================
 -- TRIGGERS: Auto-update timestamps

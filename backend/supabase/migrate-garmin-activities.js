@@ -42,10 +42,12 @@ async function migrateActivities() {
 
     // 2. Connect to Supabase
     console.log("🔌 Connecting to Supabase...");
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      throw new Error("SUPABASE_SERVICE_ROLE_KEY is required to migrate Garmin activities.");
+    }
     const supabase = createSupabaseClient({
       url: process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL,
-      anonKey:
-        process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY,
+      anonKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
     });
 
     const garminService = createGarminActivitiesService(supabase);

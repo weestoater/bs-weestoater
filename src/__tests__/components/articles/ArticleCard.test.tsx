@@ -88,4 +88,16 @@ describe("ArticleCard", () => {
     const strongElement = screen.getByText("HTML");
     expect(strongElement.tagName).toBe("STRONG");
   });
+
+  test("sanitizes both article content and excerpt", () => {
+    const article = {
+      ...mockArticle,
+      content: '<img src="x" onerror="alert(1)"><p>Safe content</p>',
+      excerpt: '<a href="javascript:alert(1)">Safe excerpt</a>',
+    };
+    const { container } = render(<ArticleCard article={article} showExcerpt />);
+    expect(screen.getByText("Safe content")).toBeInTheDocument();
+    expect(container.querySelector("img")).not.toHaveAttribute("onerror");
+    expect(screen.getByText("Safe excerpt")).not.toHaveAttribute("href");
+  });
 });

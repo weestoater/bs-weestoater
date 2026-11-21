@@ -22,28 +22,28 @@ CREATE POLICY "Public can view images"
 ON storage.objects FOR SELECT
 USING (bucket_id = 'images');
 
--- Policy: Authenticated users can upload images
+-- Policy: Administrators can upload images
 CREATE POLICY "Authenticated users can upload images"
 ON storage.objects FOR INSERT
 WITH CHECK (
   bucket_id = 'images' 
-  AND auth.role() = 'authenticated'
+  AND public.is_strava_admin()
 );
 
--- Policy: Authenticated users can update images
+-- Policy: Administrators can update images
 CREATE POLICY "Authenticated users can update their images"
 ON storage.objects FOR UPDATE
 USING (
   bucket_id = 'images' 
-  AND auth.role() = 'authenticated'
+  AND public.is_strava_admin()
 );
 
--- Policy: Authenticated users can delete images
+-- Policy: Administrators can delete images
 CREATE POLICY "Authenticated users can delete their images"
 ON storage.objects FOR DELETE
 USING (
   bucket_id = 'images' 
-  AND auth.role() = 'authenticated'
+  AND public.is_strava_admin()
 );
 
 -- ============================================================================

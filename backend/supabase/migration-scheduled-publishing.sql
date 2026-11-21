@@ -25,13 +25,13 @@ DROP POLICY IF EXISTS "Articles are publicly readable" ON articles;
 -- 1. Public to see published articles that are either:
 --    - Have no publish_at date (immediate publish)
 --    - Have publish_at date in the past (scheduled publish)
--- 2. Authenticated users (admins) to see all articles including drafts
+-- 2. Administrators to see all articles including drafts
 CREATE POLICY "Articles are publicly readable"
   ON articles FOR SELECT
   USING (
     (published = TRUE AND (publish_at IS NULL OR publish_at <= NOW()))
     OR 
-    auth.role() = 'authenticated'
+    public.is_strava_admin()
   );
 
 -- Add comment to publish_at column
@@ -43,5 +43,5 @@ COMMENT ON COLUMN articles.publish_at IS 'Optional: If set, article will only be
 -- - Drafts: Set published = FALSE to save as draft
 -- - Publish immediately: Set published = TRUE and leave publish_at = NULL
 -- - Schedule publishing: Set published = TRUE and set publish_at to future date
--- - Authenticated users (admins) can see all articles regardless of published status
+-- - Administrators can see all articles regardless of published status
 -- ============================================================================

@@ -6,7 +6,7 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import { getSupabaseClient } from "../index.js";
+import { createSupabaseClient } from "../index.js";
 
 const { createNavigationService } = await import("../index.js");
 
@@ -107,7 +107,13 @@ const navigationData = [
 async function migrateNavigation() {
   console.log("🚀 Starting navigation migration...");
 
-  const client = getSupabaseClient();
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is required to migrate navigation.");
+  }
+  const client = createSupabaseClient({
+    url: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+    anonKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
   const navigationService = createNavigationService(client);
 
   try {
