@@ -4,6 +4,8 @@ import { getSupabaseClient } from "../../../backend/index.js";
 import type { Book } from "../../interfaces/Book";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 
 const { createDatabaseService } = await import("../../../backend/index.js");
 
@@ -77,9 +79,7 @@ export const BooksManager = () => {
     return (
       <div className="container mt-4">
         <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -88,7 +88,7 @@ export const BooksManager = () => {
   if (error) {
     return (
       <div className="container mt-4">
-        <div className="alert alert-danger">{error}</div>
+        <ErrorAlert>{error}</ErrorAlert>
       </div>
     );
   }

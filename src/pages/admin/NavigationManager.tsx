@@ -7,6 +7,8 @@ import {
 import type { NavigationItem } from "../../types/weecms";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import { notifyNavigationChanged } from "../../utils/navigationEvents";
 
 export const NavigationManager = () => {
@@ -110,9 +112,7 @@ export const NavigationManager = () => {
     return (
       <div className="container mt-4">
         <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -121,7 +121,8 @@ export const NavigationManager = () => {
   if (error) {
     return (
       <div className="container mt-4">
-        <div className="alert alert-danger">{error}</div>
+                <ErrorAlert>{error}</ErrorAlert>
+
       </div>
     );
   }

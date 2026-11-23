@@ -1,6 +1,7 @@
 import { useState, useEffect, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 
 type GoalRowGoal = {
   id: string;
@@ -606,9 +607,7 @@ export const FootballManager = () => {
     return (
       <div className="container mt-4">
         <div className="d-flex justify-content-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );

@@ -4,6 +4,8 @@ import { getSupabaseClient } from "../../../backend/index.js";
 import { useSEO } from "../../utils/useSEO";
 import { formatDateMediumPadded } from "../../utils/dateUtils";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 
 const { createDatabaseService } = await import("../../../backend/index.js");
 
@@ -270,9 +272,7 @@ export const SlimmingWorldManager = () => {
     return (
       <div className="container mt-4">
         <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -281,7 +281,7 @@ export const SlimmingWorldManager = () => {
   if (error) {
     return (
       <div className="container mt-4">
-        <div className="alert alert-danger">{error}</div>
+        <ErrorAlert>{error}</ErrorAlert>
         <Link to="/admin" className="btn btn-secondary">
           Back to Dashboard
         </Link>

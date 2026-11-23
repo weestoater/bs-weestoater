@@ -1,5 +1,7 @@
 import { useState, useEffect, FormEvent } from "react";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import { getSupabaseClient } from "../../../backend/index.js";
 import { useSEO } from "../../utils/useSEO";
 
@@ -209,9 +211,7 @@ export const FootballPlayersManager = () => {
     return (
       <div className="container mt-4">
         <div className="d-flex justify-content-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -227,9 +227,9 @@ export const FootballPlayersManager = () => {
       />
 
       {error && (
-        <div className="alert alert-danger" role="alert">
+        <ErrorAlert>
           {error}
-        </div>
+        </ErrorAlert>
       )}
 
       {successMessage && (

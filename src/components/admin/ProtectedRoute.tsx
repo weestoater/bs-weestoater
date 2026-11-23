@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { getSupabaseClient } from "../../../backend/index.js";
+import { LoadingSpinner } from "../global/LoadingSpinner";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -42,9 +43,7 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
       <div className="container mt-5">
         <div className="row">
           <div className="col-12 text-center">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
+            <LoadingSpinner className="text-primary" />
             <p className="mt-3">Checking authentication...</p>
           </div>
         </div>

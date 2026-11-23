@@ -1,5 +1,7 @@
 import { PageTitleH1 } from "../components/global/pageTitleHeading";
 import { BackToTop } from "../components/global/BackToTop";
+import { ErrorAlert } from "../components/global/ErrorAlert";
+import { LoadingSpinner } from "../components/global/LoadingSpinner";
 import { WeightSummaryCard } from "../components/sw/WeightSummaryCard";
 import { WeightHistoryGrid } from "../components/sw/WeightHistoryGrid";
 import { WeightProgressChart } from "../components/sw/WeightProgressChart";
@@ -89,11 +91,7 @@ export const SlimmingWorld = () => {
       {loading && (
         <div className="row">
           <div className="col-12 text-center">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">
-                Loading Slimming World data...
-              </span>
-            </div>
+            <LoadingSpinner className="text-primary" message="Loading Slimming World data..." />
           </div>
         </div>
       )}
@@ -101,9 +99,7 @@ export const SlimmingWorld = () => {
       {error && (
         <div className="row">
           <div className="col-12">
-            <div className="alert alert-danger" role="alert">
-              {error}
-            </div>
+            <ErrorAlert>{error}</ErrorAlert>
           </div>
         </div>
       )}

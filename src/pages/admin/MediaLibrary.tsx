@@ -3,6 +3,7 @@ import { getSupabaseClient } from "../../../backend/index.js";
 import { MediaLibraryItem } from "../../types/weecms";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import {
   optimizeImage,
   getImageDimensions,
@@ -399,9 +400,7 @@ export const MediaLibrary = () => {
       {/* Media Grid */}
       {loading ? (
         <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner className="text-primary" />
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="alert alert-info">

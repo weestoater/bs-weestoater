@@ -2,6 +2,7 @@ import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useSEO } from "../../utils/useSEO";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
 
 export const AdminLogin = () => {
   useSEO({
@@ -49,9 +50,7 @@ export const AdminLogin = () => {
             </div>
             <div className="card-body">
               {error && (
-                <div className="alert alert-danger" role="alert">
-                  {error}
-                </div>
+                <ErrorAlert>{error}</ErrorAlert>
               )}
 
               <form onSubmit={handleSubmit}>

@@ -9,6 +9,8 @@ import {
 } from "../../utils/tinymceHelpers";
 import type { MediaLibraryItem } from "../../types/weecms";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import { MediaPicker } from "../../components/admin/MediaPicker";
 
 const { createContentService } = await import("../../../backend/index.js");
@@ -165,9 +167,7 @@ export const ContentBlockEditor = () => {
     return (
       <div className="container mt-4">
         <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -186,9 +186,7 @@ export const ContentBlockEditor = () => {
       />
 
       {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
+        <ErrorAlert>{error}</ErrorAlert>
       )}
 
       <form onSubmit={handleSubmit}>

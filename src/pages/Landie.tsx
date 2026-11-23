@@ -1,5 +1,7 @@
 import { PageTitleH1 } from "../components/global/pageTitleHeading";
 import { BackToTop } from "../components/global/BackToTop";
+import { ErrorAlert } from "../components/global/ErrorAlert";
+import { LoadingSpinner } from "../components/global/LoadingSpinner";
 import { ArticleCard } from "../components/articles/ArticleCard";
 import { getSupabaseClient } from "../../backend/index.js";
 import { useDataFetch } from "../hooks/useDataFetch";
@@ -31,17 +33,11 @@ export const LandiePage = () => {
 
       {loading && (
         <div className="text-center my-5">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       )}
 
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
+      {error && <ErrorAlert>{error}</ErrorAlert>}
 
       {!loading && !error && (
         <div className="row">

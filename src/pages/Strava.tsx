@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { PageTitleH1 } from "../components/global/pageTitleHeading";
 import { BackToTop } from "../components/global/BackToTop";
+import { ErrorAlert } from "../components/global/ErrorAlert";
+import { LoadingSpinner } from "../components/global/LoadingSpinner";
 
 import { StravaActivityCard } from "../components/strava/StravaActivityCard";
 import { fetchStravaActivities } from "../utils/stravaApi";
@@ -67,59 +69,62 @@ export const StravaPage = () => {
 
       {loading && (
         <div className="text-center my-5">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       )}
 
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
+      {error && <ErrorAlert>{error}</ErrorAlert>}
 
       {!loading && !error && (
         <>
           {/* Summary */}
           <section aria-labelledby="strava-summary-heading" className="mb-4">
             <h2 id="strava-summary-heading" className="mb-1"><i className="bi bi-bar-chart-line-fill me-1" aria-hidden="true"></i> Totals</h2>
-            <dl className="row g-3 mb-0">
-              <div className="col-6 col-md-3 card h-100 text-center p-3">
-                <dt className="small text-muted">
-                  <i className="bi bi-activity text-success strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                  Activities
-                </dt>
-                <dd className="fs-4 fw-bold mb-0">{totals.count}</dd>
+            {/* Summary cards */}
+            <div className="row g-3 mb-0">
+              <div className="col-6 col-md-3">
+                <div className="card h-100 text-center p-2">
+                  <div className="small text-muted">
+                    <i className="bi bi-activity text-success strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                    Activities
+                  </div>
+                  <div className="fs-4 fw-bold mb-0">{totals.count}</div>
+                </div>
               </div>
-              <div className="col-6 col-md-3 card h-100 text-center p-3">
-                <dt className="small text-muted">
-                  <i className="bi bi-signpost-2 text-info strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                  Total Distance
-                </dt>
-                <dd className="fs-4 fw-bold mb-0">
-                  {formatDistance(totals.miles, false)}
-                </dd>
+              <div className="col-6 col-md-3">
+                <div className="card h-100 text-center p-2">
+                  <div className="small text-muted">
+                    <i className="bi bi-signpost-2 text-info strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                    Total Distance
+                  </div>
+                  <div className="fs-4 fw-bold mb-0">
+                    {formatDistance(totals.miles, false)}
+                  </div>
+                </div>
               </div>
-              <div className="col-6 col-md-3 card h-100 text-center p-3">
-                <dt className="small text-muted">
-                  <i className="bi bi-clock text-warning strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                  Total Time
-                </dt>
-                <dd className="fs-4 fw-bold mb-0">
-                  {formatDuration(totals.minutes)}
-                </dd>
+              <div className="col-6 col-md-3">
+                <div className="card h-100 text-center p-2">
+                  <div className="small text-muted">
+                    <i className="bi bi-clock text-warning strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                    Total Time
+                  </div>
+                  <div className="fs-4 fw-bold mb-0">
+                    {formatDuration(totals.minutes)}
+                  </div>
+                </div>
               </div>
-              <div className="col-6 col-md-3 card h-100 text-center p-3">
-                <dt className="small text-muted">
-                  <i className="bi bi-fire text-danger strava-summary-icon d-block mb-2" aria-hidden="true"></i>
-                  Total Calories
-                </dt>
-                <dd className="fs-4 fw-bold mb-0">
-                  {totals.calories.toLocaleString("en-GB")} kcal
-                </dd>
+              <div className="col-6 col-md-3">
+                <div className="card h-100 text-center p-2">
+                  <div className="small text-muted">
+                    <i className="bi bi-fire text-danger strava-summary-icon d-block mb-2" aria-hidden="true"></i>
+                    Total Calories
+                  </div>
+                  <div className="fs-4 fw-bold mb-0">
+                    {totals.calories.toLocaleString("en-GB")} kcal
+                  </div>
+                </div>
               </div>
-            </dl>
+            </div>
           </section>
 
           {/* Filter and sync row */}

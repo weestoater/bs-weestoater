@@ -6,6 +6,8 @@ import {
 } from "../../../backend/index.js";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import type { NavigationItem } from "../../types/weecms";
 import { notifyNavigationChanged } from "../../utils/navigationEvents";
 
@@ -146,9 +148,7 @@ export const NavigationEditor = () => {
     return (
       <div className="container mt-4">
         <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -169,9 +169,7 @@ export const NavigationEditor = () => {
       />
 
       {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
+        <ErrorAlert>{error}</ErrorAlert>
       )}
 
       <form onSubmit={handleSubmit}>

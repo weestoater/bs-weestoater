@@ -3,6 +3,7 @@ import { getSupabaseClient } from "../../../backend/index.js";
 import { useAuth } from "../../hooks/useAuth";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import type { SiteConfig } from "../../types/weecms";
 import { footerTemplate, notifyFooterChanged, renderFooterText } from "../../utils/footer";
 
@@ -78,9 +79,7 @@ export const SettingsManager = () => {
     return (
       <div className="container mt-4">
         <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );

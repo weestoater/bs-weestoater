@@ -4,6 +4,8 @@ import { getSupabaseClient } from "../../../backend/index.js";
 import type { Article } from "../../interfaces/Article";
 import { useSEO } from "../../utils/useSEO";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
+import { ErrorAlert } from "../../components/global/ErrorAlert";
+import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import { useArticleCategories } from "../../hooks/useArticleCategories";
 const { createDatabaseService } = await import("../../../backend/index.js");
 
@@ -124,9 +126,7 @@ export const ArticlesManager = () => {
     return (
       <div className="container mt-4">
         <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -135,7 +135,7 @@ export const ArticlesManager = () => {
   if (error) {
     return (
       <div className="container mt-4">
-        <div className="alert alert-danger">{error}</div>
+        <ErrorAlert>{error}</ErrorAlert>
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import { PageTitleH1 } from "../components/global/pageTitleHeading";
 import { BackToTop } from "../components/global/BackToTop";
+import { ErrorAlert } from "../components/global/ErrorAlert";
 import { FootballIntro } from "../content/football/footballIntro";
 import { FootballSeasonResults } from "../components/football/footballSeasonResults";
 import { SkeletonCard } from "../components/global/SkeletonLoaders";
@@ -104,9 +105,7 @@ export const FootballPage = () => {
   if (error) {
     return (
       <div className="container-fluid">
-        <div className="alert alert-danger mt-4" role="alert">
-          {error}
-        </div>
+        <ErrorAlert className="mt-4">{error}</ErrorAlert>
       </div>
     );
   }

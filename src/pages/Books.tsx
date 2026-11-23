@@ -1,5 +1,7 @@
 import { PageTitleH1 } from "../components/global/pageTitleHeading";
 import { BackToTop } from "../components/global/BackToTop";
+import { ErrorAlert } from "../components/global/ErrorAlert";
+import { LoadingSpinner } from "../components/global/LoadingSpinner";
 import { getSupabaseClient } from "../../backend/index.js";
 import { createDatabaseService } from "../../backend/index.js";
 import { useDataFetch } from "../hooks/useDataFetch";
@@ -31,9 +33,7 @@ export const BooksPage = () => {
       {loading && (
         <div className="row">
           <div className="col-12 text-center">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading books...</span>
-            </div>
+            <LoadingSpinner className="text-primary" message="Loading books..." />
           </div>
         </div>
       )}
@@ -41,9 +41,7 @@ export const BooksPage = () => {
       {error && (
         <div className="row">
           <div className="col-12">
-            <div className="alert alert-danger" role="alert">
-              {error}
-            </div>
+            <ErrorAlert>{error}</ErrorAlert>
           </div>
         </div>
       )}
