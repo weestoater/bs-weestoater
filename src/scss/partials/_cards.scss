@@ -1,0 +1,36 @@
+    .card {
+        box-shadow: 0 0 0.25rem var(--grey500);
+        
+        .card-header {
+            padding-top: 1rem;
+            font-family: var(--user-font, "Namdhinggo", "Times New Roman", serif);
+
+            h2 {
+                font-size: 1.4rem !important;
+                font-family: inherit;
+            }
+        }
+
+        .card-body {
+            padding: 1rem;
+            font-family: var(--user-font, "Namdhinggo", "Times New Roman", serif);
+
+            img {
+                max-width: 100%;
+                height: auto;
+            }
+            // Article meta information (author, badges, etc.)
+            .article-meta {
+                .article-author {
+                    font-weight: bold;
+                    margin-right: .5rem;
+                }
+                .article-meta-secondary {
+                    .badge {
+                        margin-right: .25rem;
+                    }
+                }
+                margin-bottom: .5rem;
+            }
+        }
+    }

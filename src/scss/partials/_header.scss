@@ -1,0 +1,15 @@
+@use "root";
+
+.navbar {
+    border-bottom: 1px solid #ccc;
+    @include root.boxshadow;
+    margin-bottom: 1rem;
+
+    img.header-app-logo {
+        border: 2px solid #666;
+        border-radius: 50%;
+        height: 3rem;
+        margin-right: 1rem;
+        width: auto;
+    }
+}
