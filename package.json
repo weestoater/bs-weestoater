@@ -9,6 +9,7 @@
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "sass": "sass -w src/scss:src/css",
     "test": "vitest run",
+    "test:backend": "vitest run backend/__tests__",
     "db:migrations": "vitest run src/__tests__/security/migrations.test.ts",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",

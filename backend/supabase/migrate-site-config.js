@@ -56,7 +56,7 @@ async function migrateSiteConfig() {
     let existing;
     try {
       existing = await siteConfigService.getSiteConfig();
-    } catch (error) {
+    } catch {
       // Config doesn't exist yet
       existing = null;
     }

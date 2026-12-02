@@ -17,7 +17,7 @@ export default [
       "playwright-report/**",
       "test-results/**",
       "node_modules/**",
-      "backend/**",
+      "backend/node_modules/**",
       "netlify/**",
       "scripts/**",
       "test-supabase-connection.js",
@@ -64,6 +64,17 @@ export default [
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/immutability": "off",
       "react-refresh/only-export-components": "off",
+    },
+  },
+  {
+    files: ["backend/**/*.js"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      ...js.configs.recommended.rules,
     },
   },
 ];

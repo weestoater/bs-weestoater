@@ -17,7 +17,7 @@
     "migrate": "node supabase/migrate-books.js",
     "migrate-garmin": "node supabase/migrate-garmin-activities.js",
     "sync-garmin": "node ../scripts/sync-garmin-activities.js",
-    "test": "echo \"No tests specified yet\""
+    "test": "npm --prefix .. run test:backend"
   },
   "keywords": [
     "supabase",
