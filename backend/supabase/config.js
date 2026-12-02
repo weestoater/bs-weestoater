@@ -32,7 +32,7 @@ export function validateConfig(config) {
   // Validate URL format
   try {
     new URL(config.url);
-  } catch (e) {
+  } catch {
     throw new Error(`Invalid Supabase URL format: ${config.url}`);
   }
 

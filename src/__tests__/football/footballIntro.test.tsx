@@ -1,4 +1,4 @@
-import { render, screen } from "../../utils/test-utils";
+import { render, screen } from "../testUtils";
 import { describe, test, expect } from "vitest";
 import { FootballIntro } from "../../components/football/FootballIntro";
 

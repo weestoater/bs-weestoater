@@ -110,7 +110,7 @@ export function createMediaService(supabaseClient) {
       const storagePath = folder ? `${folder}/${filename}` : filename;
 
       // Upload to Supabase Storage
-      const { data: uploadResult, error: uploadError } =
+      const { error: uploadError } =
         await supabaseClient.storage.from(bucket).upload(storagePath, file, {
           cacheControl: "3600",
           upsert: false,

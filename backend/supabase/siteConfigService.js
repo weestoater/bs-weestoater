@@ -69,7 +69,7 @@ export function createSiteConfigService(supabaseClient) {
     try {
       // Try to get existing config
       return await getSiteConfig();
-    } catch (error) {
+    } catch {
       // If doesn't exist, create it
       const { data, error: createError } = await supabaseClient
         .from(TABLE)
