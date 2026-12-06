@@ -84,6 +84,7 @@ export const Header = () => {
     setIsOpen(false);
     setOpenGroup(null);
   };
+
   const renderLink = (item: NavigationItem, child = false) => {
     const className = child ? "nav-link dropdown-item" : "nav-link";
     if (item.external) {
@@ -127,7 +128,7 @@ export const Header = () => {
   const roots = items.filter((item) => !item.parent_id);
   return (
     <>
-      <Navbar color="dark" dark expand="lg" aria-label="Main navigation">
+      <Navbar color="light" light expand="lg" aria-label="Main navigation">
         <HashLinkSafe to="#content" className="skip-link">Skip to main content</HashLinkSafe>
         <NavbarBrand>
           <img src={wsIcon} alt="weestoater logo" className="header-app-logo" />

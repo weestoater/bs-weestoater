@@ -46,14 +46,6 @@ export function createDatabaseService(supabaseClient) {
     },
   );
 
-  const seasonsCrud = createCrudService(supabaseClient, "football_seasons", {
-    idField: "season_id",
-    orderByField: "season_id",
-    orderAscending: false,
-  });
-
-  const matchesCrud = createCrudService(supabaseClient, "football_matches");
-
   const goalsCrud = createCrudService(supabaseClient, "football_match_goals");
 
   const cardsCrud = createCrudService(supabaseClient, "football_match_cards");

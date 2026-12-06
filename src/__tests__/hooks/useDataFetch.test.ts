@@ -118,4 +118,25 @@ describe("useDataFetch", () => {
     expect(nextFetch).toHaveBeenCalledOnce();
     expect(result.current.data).toBe("next");
   });
+
+  it("continues updating after fetch effect dependencies change", async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce("initial")
+      .mockResolvedValueOnce("updated");
+    const firstOnSuccess = vi.fn();
+    const nextOnSuccess = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ onSuccess }: { onSuccess: (data: string) => void }) =>
+        useDataFetch(fetchFn, { onSuccess }),
+      { initialProps: { onSuccess: firstOnSuccess } },
+    );
+
+    await waitFor(() => expect(result.current.data).toBe("initial"));
+
+    rerender({ onSuccess: nextOnSuccess });
+
+    await waitFor(() => expect(result.current.data).toBe("updated"));
+    expect(nextOnSuccess).toHaveBeenCalledWith("updated");
+  });
 });

@@ -171,6 +171,8 @@ export function useDataFetch<T>(
 
   // Fetch data on mount (unless skip is true)
   useEffect(() => {
+    mountedRef.current = true;
+
     if (!skip) {
       fetchData();
     }

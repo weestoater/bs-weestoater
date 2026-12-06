@@ -11,7 +11,7 @@ BS-Weestoater is a modular, data-driven web application for tracking football st
 - **Frontend:** React 18+, TypeScript, Vite, Bootstrap 5, AG Charts
 - **Backend:** Supabase (PostgreSQL, Auth, Storage), Node.js scripts for migration and sync
 - **Data:** JSON files (historical), Supabase tables (current), API integration (Garmin)
-- **Testing:** Vitest (unit), Playwright (E2E), GitHub Actions (CI/CD)
+- **Testing:** Vitest (unit), Playwright (E2E), GitLab CI/CD
 
 ### Diagram: System Context
 
@@ -154,7 +154,7 @@ export interface GarminActivity {
 - **Frontend:** React, TypeScript, Vite, Bootstrap, AG Charts
 - **Backend:** Supabase (Postgres, Auth, Storage), Node.js
 - **Testing:** Vitest, Playwright, ESLint
-- **CI/CD:** GitHub Actions
+- **CI/CD:** GitLab; see the [GitHub Actions migration guide](GITHUB_ACTIONS_MIGRATION_GUIDE.md) for the proposed move
 - **Other:** Custom Node.js scripts for data migration and sync
 
 ---
@@ -202,7 +202,7 @@ src/
 - **Unit Tests:** Vitest for all core logic and components
 - **E2E Tests:** Playwright for user flows and integration
 - **Type Safety:** TypeScript for compile-time validation
-- **CI/CD:** GitHub Actions for lint, test, build, deploy
+- **CI/CD:** GitLab for lint, test, build, and deploy; the GitHub Actions migration is planned
 
 ---
 

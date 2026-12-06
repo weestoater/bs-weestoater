@@ -1,15 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "../../testUtils";
 import { FootballIntro } from "../../../content/football/footballIntro";
-import { TestWrapper } from "../../testUtils";
 
 describe("FootballIntro", () => {
   it("renders Motherwell references", () => {
-    render(
-      <TestWrapper>
-        <FootballIntro />
-      </TestWrapper>
-    );
+    render(<FootballIntro />);
 
     // Check for Motherwell in supporter text
     expect(screen.getByText(/I'm a Motherwell supporter/i)).toBeInTheDocument();
@@ -19,11 +14,7 @@ describe("FootballIntro", () => {
   });
 
   it("renders introduction content", () => {
-    render(
-      <TestWrapper>
-        <FootballIntro />
-      </TestWrapper>
-    );
+    render(<FootballIntro />);
 
     // Check for other key content
     expect(screen.getByText(/6-6/i)).toBeInTheDocument();

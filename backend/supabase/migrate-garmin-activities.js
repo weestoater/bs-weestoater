@@ -58,7 +58,7 @@ async function migrateActivities() {
     try {
       await garminService.getActivities({ limit: 1 });
       console.log("✅ Table exists\n");
-    } catch (error) {
+    } catch {
       console.error("❌ Error: garmin_activities table not found!");
       console.error("   Please run the schema SQL first:");
       console.error("   backend/supabase/garmin-activities-schema.sql\n");

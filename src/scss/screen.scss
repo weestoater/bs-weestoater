@@ -1,0 +1,9 @@
+//----------------------------------------------------------
+// Screen styles: strangler method to refactor / review
+// the style.scss, which is a bit unwieldy
+//----------------------------------------------------------
+@use "../../node_modules/bootstrap/scss/bootstrap.scss";
+@use "partials/root";
+@use "partials/header";
+@use "partials/cards";
+@use "utils/utils"

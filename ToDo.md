@@ -10,10 +10,3 @@ The code work is mostly done. **Your next step is GitLab project setup, then run
 6. **Create the nightly pipeline schedule** for security scans and dependency auditing. Run E2E tests locally when needed.
 
 Review apps and merge trains are optional. One caveat: local `npm run build` still hits a TypeScript error from the ignored nested `backend/node_modules`; the Vite build itself passes. Let the clean GitLab runner test the full build first—if it fails there too, that needs a code fix.
-
-
-
-
-
-
-

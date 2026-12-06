@@ -84,7 +84,7 @@ async function checkStorage() {
 
     // Check media_library table
     console.log("\n🗄️  Checking media_library table...");
-    const { data: mediaItems, error: mediaError } = await supabase
+    const { error: mediaError } = await supabase
       .from("media_library")
       .select("id")
       .limit(1);

@@ -70,3 +70,5 @@ branch rules must be reviewed in the GitLab project.
 
 See the [CI/CD checklist](docs/CICD-TODO.md) for remaining GitLab settings and
 the [contributor guide](docs/CONTRIBUTING.md) for the development workflow.
+The [GitHub Actions migration guide](docs/GITHUB_ACTIONS_MIGRATION_GUIDE.md)
+describes a planned migration; it does not mean GitHub deployment is active.
