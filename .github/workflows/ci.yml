@@ -96,7 +96,7 @@ jobs:
       group: production-deploy
       cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           name: site
           path: dist/
@@ -114,11 +114,6 @@ jobs:
           : "${FTP_HOST:?Configure FTP_HOST in production environment secrets}"
           : "${FTP_USER:?Configure FTP_USER in production environment secrets}"
           : "${LFTP_PASSWORD:?Configure FTP_PASSWORD in production environment secrets}"
-          lftp --env-password --user "$FTP_USER" -e '
-            set ftp:ssl-force true;
-            set ftp:ssl-protect-data true;
-            set ssl:verify-certificate yes;
-            set cmd:fail-exit yes;
-            mirror -R dist/ /public_html/;
-            quit
-          ' "$FTP_HOST"
+          lftp --env-password --user "$FTP_USER" -e \
+            'set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set cmd:fail-exit yes; mirror -R dist/ /public_html/; quit' \
+            "$FTP_HOST"
