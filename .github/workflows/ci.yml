@@ -86,7 +86,7 @@ jobs:
 
   deploy:
     name: deploy-production
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_GITHUB_DEPLOY == 'true' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs: [lint, test, db-migrations, build]
     runs-on: ubuntu-latest
     environment:

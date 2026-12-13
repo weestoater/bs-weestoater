@@ -47,9 +47,8 @@ gzipped; GitHub CI also checks the PWA build artifacts.
 
 Pull requests and pushes to `main` run lint, unit/coverage, migration and build
 checks. The build includes the GitHub Actions run number in the default footer.
-The production deployment job is disabled unless the repository variable
-`ENABLE_GITHUB_DEPLOY` is set to `true`. Once enabled, it deploys the checked
-build artifact over FTPS only after all checks pass on a push to `main`.
+The production deployment job deploys the checked build artifact over FTPS
+only after all checks pass on a push to `main`.
 
 To prepare the cutover:
 
@@ -71,10 +70,9 @@ To prepare the cutover:
    | `VITE_SUPABASE_URL` | Public Supabase project URL embedded at build time |
    | `VITE_SUPABASE_ANON_KEY` | Public anonymous/publishable key embedded at build time |
    | `PRODUCTION_URL` | Optional HTTPS URL displayed for the production environment |
-   | `ENABLE_GITHUB_DEPLOY` | Set to `false` until cutover |
 
 4. Disable the GitLab deploy job and wait for any active GitLab deployment to
-   finish. Set `ENABLE_GITHUB_DEPLOY` to `true` and merge the reviewed workflow.
+   finish before merging the reviewed workflow.
 5. Push a reviewed change to `main` if the workflow is already merged.
    Check **Actions → deploy-production** and verify the live site and footer.
    The build number is the GitHub CI workflow run number; rerunning the same
