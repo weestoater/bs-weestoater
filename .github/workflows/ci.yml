@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  CI_PIPELINE_IID: ${{ github.run_number }}
+
 jobs:
   lint:
     name: lint
@@ -67,7 +70,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          CI_PIPELINE_IID: ${{ github.run_number }}
         run: |
           set -eu
           : "${VITE_SUPABASE_URL:?Set the repository variable VITE_SUPABASE_URL}"
@@ -81,3 +83,42 @@ jobs:
           path: dist/
           retention-days: 7
           if-no-files-found: error
+
+  deploy:
+    name: deploy-production
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_GITHUB_DEPLOY == 'true' }}
+    needs: [lint, test, db-migrations, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: site
+          path: dist/
+      - name: Install FTPS client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+      - name: Deploy build over FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -eu
+          : "${FTP_HOST:?Configure FTP_HOST in production environment secrets}"
+          : "${FTP_USER:?Configure FTP_USER in production environment secrets}"
+          : "${LFTP_PASSWORD:?Configure FTP_PASSWORD in production environment secrets}"
+          lftp --env-password --user "$FTP_USER" -e '
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate yes;
+            set cmd:fail-exit yes;
+            mirror -R dist/ /public_html/;
+            quit
+          ' "$FTP_HOST"

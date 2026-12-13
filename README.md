@@ -37,38 +37,51 @@ npm run check:pwa
 ```
 
 Playwright starts the development server automatically. Install Chromium once
-before the first end-to-end run. E2E tests run locally, not in GitLab CI/CD.
+before the first end-to-end run. E2E tests run locally, not in GitHub CI.
 The migration check applies every SQL
 migration in timestamp order twice to a disposable PGlite database, so it does
 not require Docker or local Postgres. The JavaScript bundle budget is 1 MiB
-gzipped; GitLab CI also checks the PWA build artifacts.
+gzipped; GitHub CI also checks the PWA build artifacts.
 
-## GitLab CI/CD
+## GitHub CI/CD
 
-Merge request pipelines run lint, unit/coverage, migration, and build
-checks. The default branch can deploy to the production environment over
-verified FTPS. Configure these GitLab CI/CD variables:
+Pull requests and pushes to `main` run lint, unit/coverage, migration and build
+checks. The build includes the GitHub Actions run number in the default footer.
+The production deployment job is disabled unless the repository variable
+`ENABLE_GITHUB_DEPLOY` is set to `true`. Once enabled, it deploys the checked
+build artifact over FTPS only after all checks pass on a push to `main`.
 
-| Variable | Purpose | Handling |
-| --- | --- | --- |
-| `VITE_SUPABASE_URL` | Public Supabase project URL embedded at build time | Public value; never use a service-role URL/key |
-| `VITE_SUPABASE_ANON_KEY` | Public anonymous/publishable key embedded at build time | Public value; never use a service-role key |
-| `FTP_HOST` | FTPS deployment host | Mask and protect |
-| `FTP_USER` | FTPS deployment username | Mask and protect |
-| `FTP_PASSWORD` | FTPS deployment password | Mask and protect |
-| `PRODUCTION_URL` | URL shown for the production environment | Set to the site's HTTPS URL |
+To prepare the cutover:
 
-Protect `main` and restrict deployment variables to protected refs. The FTPS
-server must support TLS and present a valid certificate chain; deployment
-verification is intentionally enabled. Do not disable certificate checks to
-work around host configuration problems.
+1. Back up the live site and confirm its FTPS server supports TLS with a valid
+   certificate. The destination is `/public_html/`, as in the GitLab pipeline.
+2. In GitHub **Settings → Environments**, create `production` and restrict
+   deployment to `main`. Add these environment secrets (never commit them):
 
-GitLab security scan templates are included in the pipeline. Their availability
-depends on the GitLab tier; remove a template only if GitLab reports a tier
-restriction. Scan findings, push protection, variable settings, and protected
-branch rules must be reviewed in the GitLab project.
+   | Secret | Purpose |
+   | --- | --- |
+   | `FTP_HOST` | FTPS deployment host |
+   | `FTP_USER` | FTPS username |
+   | `FTP_PASSWORD` | FTPS password |
 
-See the [CI/CD checklist](docs/CICD-TODO.md) for remaining GitLab settings and
-the [contributor guide](docs/CONTRIBUTING.md) for the development workflow.
-The [GitHub Actions migration guide](docs/GITHUB_ACTIONS_MIGRATION_GUIDE.md)
-describes a planned migration; it does not mean GitHub deployment is active.
+3. Under **Settings → Secrets and variables → Actions → Variables**, configure:
+
+   | Repository variable | Purpose |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | Public Supabase project URL embedded at build time |
+   | `VITE_SUPABASE_ANON_KEY` | Public anonymous/publishable key embedded at build time |
+   | `PRODUCTION_URL` | Optional HTTPS URL displayed for the production environment |
+   | `ENABLE_GITHUB_DEPLOY` | Set to `false` until cutover |
+
+4. Disable the GitLab deploy job and wait for any active GitLab deployment to
+   finish. Set `ENABLE_GITHUB_DEPLOY` to `true` and merge the reviewed workflow.
+5. Push a reviewed change to `main` if the workflow is already merged.
+   Check **Actions → deploy-production** and verify the live site and footer.
+   The build number is the GitHub CI workflow run number; rerunning the same
+   workflow retains that number. Custom footer text must include `{{build}}`.
+
+Protect `main`, never use a Supabase service-role key in the frontend, and do
+not disable certificate verification. GitHub's concurrency control does not
+coordinate with GitLab, so never allow both systems to deploy simultaneously.
+The legacy [GitLab pipeline](.gitlab-ci.yml) remains available for rollback.
+See the [contributor guide](docs/CONTRIBUTING.md) for the development workflow.

@@ -27,6 +27,7 @@ describe("AppFooter", () => {
     const footer = screen.getByRole("contentinfo");
     await waitFor(() => expect(mocks.getSiteConfig).toHaveBeenCalled());
     expect(footer).toHaveTextContent(`© 2002 - ${new Date().getFullYear()} · All rights reserved · weestoater v.${packageJson.version}`);
+    expect(__BUILD_NUMBER__).toBe(process.env.CI_PIPELINE_IID ?? "");
     if (__BUILD_NUMBER__) {
       expect(footer).toHaveTextContent(`Build #${__BUILD_NUMBER__}`);
     } else {
