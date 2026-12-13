@@ -77,3 +77,28 @@ test("does not update the public footer when saving fails", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Save failed");
   expect(screen.getByRole("contentinfo")).not.toHaveTextContent("Unsaved footer");
 });
+
+test("saves general settings for the signed-in administrator", async () => {
+  const user = userEvent.setup();
+  render(<MemoryRouter><SettingsManager /></MemoryRouter>);
+
+  const siteName = await screen.findByLabelText("Site Name *");
+  await user.clear(siteName);
+  await user.type(siteName, "New site name");
+  await user.selectOptions(screen.getByLabelText("Default Theme"), "dark");
+  await user.click(screen.getByRole("button", { name: "Save Settings" }));
+
+  await waitFor(() => expect(mocks.updateSiteConfig).toHaveBeenCalledWith(
+    expect.objectContaining({ site_name: "New site name", default_theme: "dark" }), "admin-id",
+  ));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Settings saved successfully");
+});
+
+test("does not offer saving when no configuration exists", async () => {
+  mocks.getSiteConfig.mockResolvedValue(null);
+  render(<MemoryRouter><SettingsManager /></MemoryRouter>);
+
+  expect(await screen.findByText(/No configuration found/)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Save Settings" })).not.toBeInTheDocument();
+  expect(mocks.updateSiteConfig).not.toHaveBeenCalled();
+});

@@ -91,4 +91,41 @@ describe("Weight Progress Chart Configuration", () => {
       title: { text: "Weight lost in lbs" },
     });
   });
+
+  test("uses theme-aware colours consistently for chart text", () => {
+    const root = document.documentElement;
+    const originalTheme = root.getAttribute("data-theme");
+
+    try {
+      root.setAttribute("data-theme", "light");
+      const light = createWeightProgressChartOptions(mockData);
+      root.setAttribute("data-theme", "dark");
+      const dark = createWeightProgressChartOptions(mockData);
+
+      expect(light.title?.color).toBeDefined();
+      expect(dark.title?.color).toBeDefined();
+      expect(dark.title?.color).not.toEqual(light.title?.color);
+      for (const options of [light, dark]) {
+        expect(options.axes?.category?.label?.color).toEqual(options.title?.color);
+        expect(options.axes?.left?.label?.color).toEqual(options.title?.color);
+        expect(options.axes?.right?.label?.color).toEqual(options.title?.color);
+        expect(options.legend?.item?.label?.color).toEqual(options.title?.color);
+      }
+    } finally {
+      if (originalTheme === null) root.removeAttribute("data-theme");
+      else root.setAttribute("data-theme", originalTheme);
+    }
+  });
+
+  test("formats dates on the chart's category axis", () => {
+    const formatter = createWeightProgressChartOptions(mockData).axes?.category?.label?.formatter;
+    expect(formatter).toBeTypeOf("function");
+    expect(formatter?.({
+      type: "category",
+      value: "29/02/2024",
+      index: 0,
+      boundSeries: [],
+      domain: [],
+    })).toBe("29 Feb");
+  });
 });

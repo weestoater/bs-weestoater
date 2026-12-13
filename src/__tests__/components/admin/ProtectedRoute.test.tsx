@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "../../../components/admin/ProtectedRoute";
 
@@ -64,6 +65,24 @@ describe("ProtectedRoute", () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { message: "failed" } });
     renderRoute();
     expect(await screen.findByRole("alert")).toHaveTextContent("Unable to verify");
+    expect(screen.queryByText("Admin content")).not.toBeInTheDocument();
+  });
+
+  test("fails closed when the admin check rejects", async () => {
+    mocks.rpc.mockRejectedValue(new Error("Network error"));
+    renderRoute();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to verify");
+    expect(screen.queryByText("Admin content")).not.toBeInTheDocument();
+  });
+
+  test("reports a sign-out error to a denied user", async () => {
+    mocks.rpc.mockResolvedValue({ data: false, error: null });
+    mocks.signOut.mockResolvedValue({ error: { message: "Sign out failed" } });
+    renderRoute();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(mocks.signOut).toHaveBeenCalledOnce();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sign out failed");
     expect(screen.queryByText("Admin content")).not.toBeInTheDocument();
   });
 
