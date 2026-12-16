@@ -2,6 +2,8 @@
 
 The Strava page reads activities from Supabase (`strava_activities`). An admin runs **Sync from Strava** from the Admin Dashboard's Strava card (`/admin/strava`), which calls the `strava-sync` Edge Function. The function fetches from Strava with the server-side secrets and upserts into Supabase. Activities are deduplicated by Strava activity ID, which is also enforced as a unique database key; similar names or dates with different IDs are retained as separate activities. Strava credentials never reach the browser.
 
+Expanded activities display their kudos count when it is greater than zero. Counts are refreshed from Strava on every sync; existing activities show "Kudos unavailable" until they have been synced after the kudos migration and updated function are deployed.
+
 ## One-time setup
 
 1. Log in and link the project (run these yourself; they open a browser):

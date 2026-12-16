@@ -39,6 +39,7 @@ const activity: StravaActivity = {
   averageSpeedMs: 3,
   averageHeartrate: 149.7,
   maxHeartrate: 185.6,
+  kudosCount: 7,
   polyline: "summary-route",
   calories: null,
 };
@@ -170,5 +171,31 @@ describe("StravaActivityCard", () => {
     );
 
     expect(screen.getByText("N/A")).toBeInTheDocument();
+  });
+
+  it("shows kudos at the bottom of the expanded activity, not in its header", async () => {
+    mocks.fetchStravaActivityDetail.mockResolvedValue(activityDetail);
+    render(<StravaActivityCard activity={activity} />);
+
+    const header = screen.getByRole("button", { name: /Expand details/ });
+    expect(header).not.toHaveTextContent("kudos");
+    fireEvent.click(header);
+    expect(await screen.findByText("A clear morning route.")).toBeVisible();
+    const kudos = screen.getByText("7 kudos");
+    expect(kudos).toBeVisible();
+    expect(kudos).toHaveClass("strava-kudos");
+    expect(kudos.closest("p")).toBe(kudos.closest(".accordion-body")?.lastElementChild);
+  });
+
+  it("does not display zero kudos", () => {
+    render(<StravaActivityCard activity={{ ...activity, kudosCount: 0 }} />);
+
+    expect(screen.queryByText(/kudos/i)).not.toBeInTheDocument();
+  });
+
+  it("indicates when kudos are unavailable", () => {
+    render(<StravaActivityCard activity={{ ...activity, kudosCount: null }} />);
+
+    expect(screen.getByText("Kudos unavailable")).toBeInTheDocument();
   });
 });

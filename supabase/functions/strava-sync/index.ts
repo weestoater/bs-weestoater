@@ -2,6 +2,7 @@
 // Strava page (signed-in admin JWT) or by a scheduled job (service role key).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { deduplicateActivitiesById } from "./activityDedupe.ts";
+import { toActivitySummary, type StravaApiActivity } from "./activitySummary.ts";
 
 const API_BASE = "https://www.strava.com/api/v3";
 const TOKEN_URL = "https://www.strava.com/oauth/token";
@@ -60,23 +61,6 @@ async function getAccessToken(db: SupabaseClient): Promise<string> {
   return data.access_token;
 }
 
-interface StravaApiActivity {
-  id: number;
-  name: string;
-  type?: string;
-  sport_type?: string;
-  start_date_local: string;
-  distance?: number;
-  moving_time?: number;
-  total_elevation_gain?: number;
-  average_speed?: number;
-  average_heartrate?: number;
-  max_heartrate?: number;
-  calories?: number;
-  description?: string | null;
-  map?: { polyline?: string | null; summary_polyline?: string | null };
-}
-
 async function stravaGet<T = StravaApiActivity>(token: string, path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -98,20 +82,7 @@ async function syncStrava(db: SupabaseClient) {
 
   // Only summary columns are upserted, so detail columns already stored are kept.
   const uniqueActivities = deduplicateActivitiesById(activities);
-  const summaries = uniqueActivities.map((a) => ({
-    id: a.id,
-    name: a.name,
-    sport_type: a.sport_type || a.type,
-    start_date_local: a.start_date_local,
-    distance_m: a.distance ?? 0,
-    moving_time_s: a.moving_time ?? 0,
-    elevation_gain_m: a.total_elevation_gain ?? 0,
-    average_speed_ms: a.average_speed ?? null,
-    average_heartrate: a.average_heartrate ?? null,
-    max_heartrate: a.max_heartrate ?? null,
-    summary_polyline: a.map?.summary_polyline || null,
-    synced_at: new Date().toISOString(),
-  }));
+  const summaries = uniqueActivities.map(toActivitySummary);
   if (summaries.length > 0) {
     const { error } = await db.from("strava_activities").upsert(summaries, { onConflict: "id" });
     if (error) throw new SyncError(`Could not save activities: ${error.message}`, 500);

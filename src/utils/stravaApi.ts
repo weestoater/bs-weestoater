@@ -16,6 +16,7 @@ interface StravaActivityRow {
   average_speed_ms: number | null;
   average_heartrate: number | null;
   max_heartrate: number | null;
+  kudos_count: number | null;
   summary_polyline: string | null;
   calories: number | null;
   description: string | null;
@@ -23,7 +24,7 @@ interface StravaActivityRow {
 }
 
 const LIST_COLUMNS =
-  "id, name, sport_type, start_date_local, distance_m, moving_time_s, elevation_gain_m, average_speed_ms, average_heartrate, max_heartrate, summary_polyline, calories";
+  "id, name, sport_type, start_date_local, distance_m, moving_time_s, elevation_gain_m, average_speed_ms, average_heartrate, max_heartrate, kudos_count, summary_polyline, calories";
 
 const DETAIL_COLUMNS = `${LIST_COLUMNS}, description, detailed_polyline`;
 
@@ -39,6 +40,7 @@ function toActivity(row: StravaActivityRow): StravaActivity {
     averageSpeedMs: row.average_speed_ms,
     averageHeartrate: row.average_heartrate,
     maxHeartrate: row.max_heartrate,
+    kudosCount: row.kudos_count,
     polyline: row.summary_polyline,
     calories: row.calories,
   };

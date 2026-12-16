@@ -10,6 +10,7 @@ export interface StravaActivity {
   averageSpeedMs: number | null;
   averageHeartrate: number | null;
   maxHeartrate: number | null;
+  kudosCount: number | null;
   polyline: string | null;
   calories: number | null;
 }

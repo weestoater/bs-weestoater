@@ -14,6 +14,7 @@ const { fetchStravaActivities, baseActivity } = vi.hoisted(() => {
     averageSpeedMs: 1.34,
     averageHeartrate: 100,
     maxHeartrate: 120,
+    kudosCount: 5,
     polyline: null,
     calories: 100,
   };
@@ -39,6 +40,7 @@ describe("Strava page", () => {
 
     // Check title and article is rendered
     expect(await screen.findByText("Morning Walk")).toBeInTheDocument();
+    expect(screen.getByText("5 kudos")).toBeInTheDocument();
 
     // Sync is admin-only and lives on the admin page, not the public page
     expect(screen.queryByText("Sync from Strava")).not.toBeInTheDocument();

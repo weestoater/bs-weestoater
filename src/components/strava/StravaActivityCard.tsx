@@ -152,6 +152,17 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
             </div>
           )}
 
+          {activity.kudosCount === null ? (
+            <p className="text-muted mb-0">Kudos unavailable</p>
+          ) : activity.kudosCount > 0 && (
+            <p className="mb-0">
+              <span className="badge strava-kudos">
+                <i className="bi bi-hand-thumbs-up me-1" aria-hidden="true"></i>
+                {activity.kudosCount} kudos
+              </span>
+            </p>
+          )}
+
           </div>
 
       </details>
