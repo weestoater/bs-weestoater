@@ -31,7 +31,7 @@
     "@supabase/supabase-js": "^2.112.3",
     "@tinymce/tinymce-react": "^6.3.0",
     "@types/leaflet": "^1.9.22",
-    "ag-charts-community": "^14.1.0",
+    "ag-charts-community": "^15.0.0",
     "ag-charts-react": "^14.1.0",
     "ag-grid-community": "^36.1.0",
     "ag-grid-react": "^37.0.0",
