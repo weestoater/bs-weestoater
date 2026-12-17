@@ -3,6 +3,7 @@ import { RouteMap } from './RouteMap';
 import { decodePolyline } from '../../utils/polylineDecoder';
 import { fetchStravaActivityDetail } from '../../utils/stravaApi';
 import type { StravaActivity, StravaActivityDetail } from '../../interfaces/StravaActivity';
+import type { ActivityHighlight } from '../../utils/stravaStats';
 import { getActivityCategory } from '../../utils/stravaActivityType';
 import {
   FEET_PER_METER,
@@ -16,6 +17,7 @@ import {
 
 interface StravaActivityCardProps {
   activity: StravaActivity;
+  highlights?: ActivityHighlight[];
 }
 
 function decodeSafely(polyline: string | null) {
@@ -33,7 +35,10 @@ function decodeSafely(polyline: string | null) {
  * Displays a single live Strava activity. Details (route map, calories,
  * description) are fetched the first time the card is expanded.
  */
-export function StravaActivityCard({ activity }: StravaActivityCardProps) {
+export function StravaActivityCard({
+  activity,
+  highlights = [],
+}: StravaActivityCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [detail, setDetail] = useState<StravaActivityDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -152,14 +157,22 @@ export function StravaActivityCard({ activity }: StravaActivityCardProps) {
             </div>
           )}
 
-          {activity.kudosCount === null ? (
-            <p className="text-muted mb-0">Kudos unavailable</p>
-          ) : activity.kudosCount > 0 && (
-            <p className="mb-0">
-              <span className="badge strava-kudos">
-                <i className="bi bi-hand-thumbs-up me-1" aria-hidden="true"></i>
-                {activity.kudosCount} kudos
-              </span>
+          {(activity.kudosCount === null || activity.kudosCount > 0 || highlights.length > 0) && (
+            <p className="mb-0 d-flex flex-wrap gap-2">
+              {activity.kudosCount === null ? (
+                <span className="text-muted">Kudos unavailable</span>
+              ) : activity.kudosCount > 0 ? (
+                <span className="badge strava-kudos">
+                  <i className="bi bi-hand-thumbs-up me-1" aria-hidden="true"></i>
+                  {activity.kudosCount} kudos
+                </span>
+              ) : null}
+              {highlights.map((highlight) => (
+                <span key={highlight.key} className="badge bg-success">
+                  <i className="bi bi-award me-1" aria-hidden="true"></i>
+                  {highlight.label}
+                </span>
+              ))}
             </p>
           )}
 

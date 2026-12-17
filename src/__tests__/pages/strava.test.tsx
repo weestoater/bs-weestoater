@@ -96,6 +96,20 @@ describe("Strava page", () => {
     expect(screen.queryByRole("button", { name: /MountainBikeRide|GravelRide/ })).toBeNull();
   });
 
+  test("marks the longest distance in an activity category as a personal best", async () => {
+    fetchStravaActivities.mockResolvedValueOnce([
+      baseActivity,
+      { ...baseActivity, id: 1002, distanceM: 2000 },
+    ]);
+    render(<StravaPage />);
+
+    expect(await screen.findAllByText("Morning Walk")).toHaveLength(2);
+    fireEvent.click(screen.getAllByRole("button", { name: /Expand details/ })[0]);
+
+    expect(await screen.findByText("Distance PB")).toBeVisible();
+    expect(screen.getAllByText("Distance PB")).toHaveLength(1);
+  });
+
   test("shows the loading indicator while activities are pending", () => {
     fetchStravaActivities.mockReturnValueOnce(new Promise(() => {}));
     render(<StravaPage />);

@@ -4,6 +4,7 @@ import { fetchStravaActivities, fetchStravaActivityDetail } from "../../utils/st
 const mocks = vi.hoisted(() => ({
   select: vi.fn(),
   order: vi.fn(),
+  range: vi.fn(),
   eq: vi.fn(),
   single: vi.fn(),
 }));
@@ -34,16 +35,35 @@ describe("Strava activity data", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.select.mockReturnValue({ order: mocks.order, eq: mocks.eq });
+    mocks.order.mockReturnValue({ order: mocks.order, range: mocks.range });
     mocks.eq.mockReturnValue({ single: mocks.single });
   });
 
   it("requests and maps counts for the activity list", async () => {
-    mocks.order.mockResolvedValue({ data: [row, { ...row, id: 13, kudos_count: null }], error: null });
+    mocks.range.mockResolvedValue({ data: [row, { ...row, id: 13, kudos_count: null }], error: null });
 
     const activities = await fetchStravaActivities();
 
     expect(mocks.select).toHaveBeenCalledWith(expect.stringContaining("kudos_count"));
+    expect(mocks.order).toHaveBeenCalledWith("id", { ascending: false });
+    expect(mocks.range).toHaveBeenCalledWith(0, 499);
     expect(activities.map((activity) => activity.kudosCount)).toEqual([7, null]);
+  });
+
+  it("loads every page of activity history", async () => {
+    const page = Array.from({ length: 500 }, (_, index) => ({
+      ...row,
+      id: index + 1,
+    }));
+    mocks.range
+      .mockResolvedValueOnce({ data: page, error: null })
+      .mockResolvedValueOnce({ data: [{ ...row, id: 501 }], error: null });
+
+    const activities = await fetchStravaActivities();
+
+    expect(mocks.range).toHaveBeenNthCalledWith(1, 0, 499);
+    expect(mocks.range).toHaveBeenNthCalledWith(2, 500, 999);
+    expect(activities).toHaveLength(501);
   });
 
   it("maps a zero count in activity detail", async () => {

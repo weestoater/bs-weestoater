@@ -18,7 +18,10 @@ import {
   type DateRangeValue,
 } from "../utils/stravaDateRange";
 import { formatDistance, formatDuration } from "../utils/stravaFormat";
-import { summarizeActivities } from "../utils/stravaStats";
+import {
+  getActivityHighlights,
+  summarizeActivities,
+} from "../utils/stravaStats";
 
 export const StravaPage = () => {
   const [activities, setActivities] = useState<StravaActivity[]>([]);
@@ -47,6 +50,10 @@ export const StravaPage = () => {
   }, []);
 
   const activityTypes = useMemo(() => countActivityTypes(activities), [activities]);
+  const activityHighlights = useMemo(
+    () => getActivityHighlights(activities),
+    [activities],
+  );
 
   const visibleActivities = useMemo(
     () =>
@@ -225,7 +232,11 @@ export const StravaPage = () => {
 
           <div className="row g-3">
             {visibleActivities.map((activity) => (
-              <StravaActivityCard key={activity.id} activity={activity} />
+              <StravaActivityCard
+                key={activity.id}
+                activity={activity}
+                highlights={activityHighlights.get(activity.id)}
+              />
 
             ))}
           </div>

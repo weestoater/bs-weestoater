@@ -27,6 +27,7 @@ const LIST_COLUMNS =
   "id, name, sport_type, start_date_local, distance_m, moving_time_s, elevation_gain_m, average_speed_ms, average_heartrate, max_heartrate, kudos_count, summary_polyline, calories";
 
 const DETAIL_COLUMNS = `${LIST_COLUMNS}, description, detailed_polyline`;
+const ACTIVITY_PAGE_SIZE = 500;
 
 function toActivity(row: StravaActivityRow): StravaActivity {
   return {
@@ -47,12 +48,22 @@ function toActivity(row: StravaActivityRow): StravaActivity {
 }
 
 export async function fetchStravaActivities(): Promise<StravaActivity[]> {
-  const { data, error } = await getSupabaseClient()
-    .from("strava_activities")
-    .select(LIST_COLUMNS)
-    .order("start_date_local", { ascending: false });
-  if (error) throw new Error(error.message);
-  return (data as unknown as StravaActivityRow[]).map(toActivity);
+  const activities: StravaActivity[] = [];
+  const supabase = getSupabaseClient();
+
+  for (let offset = 0; ; offset += ACTIVITY_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("strava_activities")
+      .select(LIST_COLUMNS)
+      .order("start_date_local", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + ACTIVITY_PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+
+    const rows = data as unknown as StravaActivityRow[];
+    activities.push(...rows.map(toActivity));
+    if (rows.length < ACTIVITY_PAGE_SIZE) return activities;
+  }
 }
 
 export async function fetchStravaActivityDetail(

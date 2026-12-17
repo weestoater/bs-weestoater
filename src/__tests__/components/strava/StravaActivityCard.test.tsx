@@ -198,4 +198,25 @@ describe("StravaActivityCard", () => {
 
     expect(screen.getByText("Kudos unavailable")).toBeInTheDocument();
   });
+
+  it("shows a distance personal best beside kudos", async () => {
+    mocks.fetchStravaActivityDetail.mockResolvedValue(activityDetail);
+    const highlights = [
+      { key: "distance-pb" as const, label: "Distance PB" },
+      { key: "monthly-distance" as const, label: "100 mi this month" },
+    ];
+    render(
+      <StravaActivityCard activity={activity} highlights={highlights} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
+
+    const kudos = await screen.findByText("7 kudos");
+    const personalBest = screen.getByText("Distance PB");
+    const monthlyMilestone = screen.getByText("100 mi this month");
+    expect(personalBest).toBeVisible();
+    expect(monthlyMilestone).toBeVisible();
+    expect(personalBest.closest("p")).toBe(kudos.closest("p"));
+    expect(monthlyMilestone.closest("p")).toBe(kudos.closest("p"));
+  });
 });
