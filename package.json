@@ -74,7 +74,7 @@
     "jsdom": "^30.0.1",
     "playwright-core": "^1.62.1",
     "react-router-hash-link": "^2.4.3",
-    "sass": "^1.102.0",
+    "sass": "^1.109.0",
     "sharp": "^0.35.3",
     "svgo": "^4.0.0",
     "typescript": "^5.9.2",
