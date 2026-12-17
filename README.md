@@ -30,6 +30,7 @@ npm test
 npm run test:coverage
 npx playwright install chromium
 npm run test:e2e
+npm run test:a11y
 npm run db:migrations
 npm run build
 npm run check:bundle
@@ -37,7 +38,8 @@ npm run check:pwa
 ```
 
 Playwright starts the development server automatically. Install Chromium once
-before the first end-to-end run. E2E tests run locally, not in GitHub CI.
+before the first end-to-end run. `test:a11y` runs the axe accessibility scans
+across pages and themes. E2E tests run locally, not in GitHub CI.
 The migration check applies every SQL
 migration in timestamp order twice to a disposable PGlite database, so it does
 not require Docker or local Postgres. The JavaScript bundle budget is 1 MiB
@@ -83,3 +85,17 @@ not disable certificate verification. GitHub's concurrency control does not
 coordinate with GitLab, so never allow both systems to deploy simultaneously.
 The legacy [GitLab pipeline](.gitlab-ci.yml) remains available for rollback.
 See the [contributor guide](docs/CONTRIBUTING.md) for the development workflow.
+
+## Nightly security checks
+
+The `Security` GitHub Actions workflow runs nightly at 02:30 UTC. It performs
+an npm dependency audit and a CodeQL JavaScript/TypeScript analysis. It can
+also be started manually from **Actions → Security → Run workflow**.
+
+Dependabot checks npm packages and GitHub Actions weekly and opens dependency
+update pull requests.
+
+The npm overrides for `css-what` under SVGO and `glob` under Workbox address
+security advisories until those upstream packages accept patched versions.
+They cross upstream major-version ranges; recheck SVG optimization and PWA
+precache generation when changing or removing them.

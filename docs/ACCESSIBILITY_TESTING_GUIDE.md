@@ -41,7 +41,7 @@ npm run test:e2e
 
 ### Run Only A11y Tests
 ```bash
-npx playwright test a11y.spec.ts a11y-themes.spec.ts
+npm run test:a11y
 ```
 
 ### Run with UI Debugger
