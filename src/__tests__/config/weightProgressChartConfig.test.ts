@@ -48,6 +48,7 @@ describe("Weight Progress Chart Configuration", () => {
       type: "bar",
       xKey: "date",
       yKey: "lost",
+      yKeyAxis: "right",
       yName: "Weight lost in lbs",
     });
   });
@@ -73,13 +74,13 @@ describe("Weight Progress Chart Configuration", () => {
     expect(axes).toBeDefined();
     expect(Object.keys(axes)).toHaveLength(3); // category, left, and right axes
 
-    expect(axes.category).toMatchObject({
+    expect(axes.x).toMatchObject({
       type: "category",
       position: "bottom",
       title: { text: "Date of Weigh-in" },
     });
 
-    expect(axes.left).toMatchObject({
+    expect(axes.y).toMatchObject({
       type: "number",
       position: "left",
       title: { text: "Weight in lbs" },
@@ -106,8 +107,8 @@ describe("Weight Progress Chart Configuration", () => {
       expect(dark.title?.color).toBeDefined();
       expect(dark.title?.color).not.toEqual(light.title?.color);
       for (const options of [light, dark]) {
-        expect(options.axes?.category?.label?.color).toEqual(options.title?.color);
-        expect(options.axes?.left?.label?.color).toEqual(options.title?.color);
+        expect(options.axes?.x?.label?.color).toEqual(options.title?.color);
+        expect(options.axes?.y?.label?.color).toEqual(options.title?.color);
         expect(options.axes?.right?.label?.color).toEqual(options.title?.color);
         expect(options.legend?.item?.label?.color).toEqual(options.title?.color);
       }
@@ -118,7 +119,7 @@ describe("Weight Progress Chart Configuration", () => {
   });
 
   test("formats dates on the chart's category axis", () => {
-    const formatter = createWeightProgressChartOptions(mockData).axes?.category?.label?.formatter;
+    const formatter = createWeightProgressChartOptions(mockData).axes?.x?.label?.formatter;
     expect(formatter).toBeTypeOf("function");
     expect(formatter?.({
       type: "category",

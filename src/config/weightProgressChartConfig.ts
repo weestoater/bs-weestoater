@@ -49,6 +49,7 @@ export const createWeightProgressChartOptions = (
         type: "bar",
         xKey: "date",
         yKey: "lost",
+        yKeyAxis: "right",
         yName: "Weight lost in lbs",
         fill: "#ff9900",
       },
@@ -85,7 +86,7 @@ export const createWeightProgressChartOptions = (
       },
     ],
     axes: {
-      category: {
+      x: {
         type: "category",
         position: "bottom",
         title: {
@@ -106,7 +107,7 @@ export const createWeightProgressChartOptions = (
           ],
         },
       },
-      left: {
+      y: {
         type: "number",
         position: "left",
         title: {

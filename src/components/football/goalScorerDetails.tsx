@@ -7,6 +7,7 @@ import {
   useMemo,
 } from "react";
 import type { GoalScorer } from "../../interfaces/footballTypes";
+import type { AgCartesianChartOptions } from "ag-charts-community";
 import { GoalScorersGrid } from "./goalScorersGrid";
 import "../../utils/agChartsSetup";
 import { AgCharts } from "ag-charts-react";
@@ -41,7 +42,7 @@ export const GoalScorerDetails = memo((props: GoalScorerDetailsProps) => {
     }));
   }, [details]);
 
-  const createChartOptions = useCallback(() => {
+  const createChartOptions = useCallback((): AgCartesianChartOptions<GoalScorer> => {
     const themeColors = getThemeColors();
 
     return {
@@ -68,17 +69,10 @@ export const GoalScorerDetails = memo((props: GoalScorerDetailsProps) => {
           },
           tooltip: {
             enabled: true,
-            renderer: ({
-              datum,
-              xKey,
-              yKey,
-            }: {
-              datum: Record<string, unknown>;
-              xKey: string;
-              yKey: string;
-            }) => {
+            renderer: ({ datum, xKey, yKey }) => {
               return {
-                content: `<div style="background:#fff;border:2px solid #111;padding:8px 16px;border-radius:6px;font-weight:bold;color:#111;min-width:60px;text-align:center;">${datum[xKey]}<br/>${datum[yKey]}</div>`,
+                title: String(datum[xKey]),
+                data: [{ value: datum[yKey] }],
               };
             },
           },
@@ -96,24 +90,17 @@ export const GoalScorerDetails = memo((props: GoalScorerDetailsProps) => {
           },
           tooltip: {
             enabled: true,
-            renderer: ({
-              datum,
-              xKey,
-              yKey,
-            }: {
-              datum: Record<string, unknown>;
-              xKey: string;
-              yKey: string;
-            }) => {
+            renderer: ({ datum, xKey, yKey }) => {
               return {
-                content: `<div style="background:#fff;border:2px solid #111;padding:8px 16px;border-radius:6px;font-weight:bold;color:#111;min-width:60px;text-align:center;">${datum[xKey]}<br/>${datum[yKey]}</div>`,
+                title: String(datum[xKey]),
+                data: [{ value: datum[yKey] }],
               };
             },
           },
         },
       ],
-      axes: [
-        {
+      axes: {
+        x: {
           type: "category",
           position: "left",
           label: {
@@ -123,7 +110,7 @@ export const GoalScorerDetails = memo((props: GoalScorerDetailsProps) => {
           paddingInner: 0.5,
           paddingOuter: 0.4,
         },
-        {
+        y: {
           type: "number",
           position: "bottom",
           label: {
@@ -136,7 +123,7 @@ export const GoalScorerDetails = memo((props: GoalScorerDetailsProps) => {
             fontSize: 14,
           },
         },
-      ],
+      },
       legend: {
         enabled: true,
         position: "top",
@@ -203,7 +190,7 @@ export const GoalScorerDetails = memo((props: GoalScorerDetailsProps) => {
                 </div>
               }
             >
-              <AgCharts options={chartOptions as Record<string, unknown>} />
+              <AgCharts options={chartOptions} />
             </Suspense>
           </div>
         </>

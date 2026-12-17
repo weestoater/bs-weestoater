@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { ContentBlock } from "./ContentBlock";
-import { createContentServiceFromEnv } from "../../../backend";
+import { createContentService, getSupabaseClient } from "../../../backend";
 import type { ContentBlock as ContentBlockType } from "../../types/weecms";
 
 interface ContentBlockGridProps {
@@ -27,7 +27,7 @@ export const ContentBlockGrid = ({
         setLoading(true);
         setError(null);
 
-        const contentService = await createContentServiceFromEnv();
+        const contentService = createContentService(getSupabaseClient());
         const data = await contentService.getContentBlocksForPage(page, {
           includeUnpublished,
         });
