@@ -4,9 +4,8 @@ import {
   ClientSideRowModelModule,
   TextFilterModule,
   NumberFilterModule,
-  ValidationModule,
 } from "ag-grid-community";
-import { themeAlpine } from "ag-grid-community";
+import { themeAlpine, ValidationModule } from "ag-grid-community";
 import { GoalScorer } from "../../interfaces/footballTypes";
 import { SkeletonGrid } from "../global/SkeletonLoaders";
 
@@ -20,8 +19,10 @@ ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   TextFilterModule,
   NumberFilterModule,
-  ValidationModule,
 ]);
+if (import.meta.env.DEV) {
+  ModuleRegistry.registerModules([ValidationModule]);
+}
 
 interface Props {
   details: GoalScorer[];

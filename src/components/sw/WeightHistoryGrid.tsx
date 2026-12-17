@@ -4,9 +4,8 @@ import {
   ClientSideRowModelModule,
   TextFilterModule,
   NumberFilterModule,
-  ValidationModule,
 } from "ag-grid-community";
-import { themeAlpine } from "ag-grid-community";
+import { themeAlpine, ValidationModule } from "ag-grid-community";
 import { SkeletonGrid } from "../global/SkeletonLoaders";
 
 // Lazy load AgGridReact
@@ -19,8 +18,10 @@ ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   TextFilterModule,
   NumberFilterModule,
-  ValidationModule,
 ]);
+if (import.meta.env.DEV) {
+  ModuleRegistry.registerModules([ValidationModule]);
+}
 
 interface SwDataItem {
   date: string;
