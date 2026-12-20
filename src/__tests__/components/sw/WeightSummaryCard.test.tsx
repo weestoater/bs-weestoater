@@ -38,7 +38,7 @@ describe("WeightSummaryCard", () => {
 
   it("displays join date", () => {
     const { container } = render(<WeightSummaryCard {...defaultProps} />);
-    const joinDateText = container.querySelector(".card-body p");
+    const joinDateText = container.querySelector(".card-body > div");
     expect(joinDateText).toBeInTheDocument();
     expect(joinDateText).toHaveTextContent("Joined:");
     expect(joinDateText).toHaveTextContent("01/01/2023");
@@ -67,7 +67,7 @@ describe("WeightSummaryCard", () => {
     const { container } = render(
       <WeightSummaryCard {...defaultProps} startDate={""} />,
     );
-    const joinDateText = container.querySelector(".card-body p");
+    const joinDateText = container.querySelector(".card-body > div");
     expect(joinDateText).toBeInTheDocument();
     expect(joinDateText).toHaveTextContent("Joined:");
   });
