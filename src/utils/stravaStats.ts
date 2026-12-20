@@ -23,6 +23,41 @@ export interface StravaTotals {
   calories: number;
 }
 
+export interface MonthlyActivityTrend {
+  month: string;
+  label: string;
+  count: number;
+  miles: number;
+}
+
+export function getMonthlyActivityTrends(
+  activities: StravaActivity[],
+): MonthlyActivityTrend[] {
+  const months = new Map<string, { count: number; meters: number }>();
+  for (const activity of activities) {
+    const date = new Date(activity.startDateLocal);
+    if (Number.isNaN(date.getTime())) continue;
+    const month = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+    const totals = months.get(month) ?? { count: 0, meters: 0 };
+    totals.count += 1;
+    totals.meters += activity.distanceM;
+    months.set(month, totals);
+  }
+
+  return [...months.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([month, totals]) => ({
+      month,
+      label: new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-GB", {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+      count: totals.count,
+      miles: totals.meters / METERS_PER_MILE,
+    }));
+}
+
 export function summarizeActivities(activities: StravaActivity[]): StravaTotals {
   let meters = 0;
   let seconds = 0;

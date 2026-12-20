@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StravaActivity } from "../../interfaces/StravaActivity";
-import { getActivityHighlights } from "../../utils/stravaStats";
+import { getActivityHighlights, getMonthlyActivityTrends } from "../../utils/stravaStats";
 
 const activity = (
   id: number,
@@ -23,6 +23,19 @@ const activity = (
   kudosCount: null,
   polyline: null,
   calories: null,
+});
+
+describe("getMonthlyActivityTrends", () => {
+  it("groups activity counts and distances by local calendar month in chronological order", () => {
+    expect(getMonthlyActivityTrends([
+      activity(1, "Run", 1609.344, "2026-01-31T23:30:00Z"),
+      activity(2, "Walk", 3218.688, "2025-12-01T10:00:00Z"),
+      activity(3, "Run", 3218.688, "2026-01-01T00:00:00Z"),
+    ])).toEqual([
+      { month: "2025-12", label: "Dec 2025", count: 1, miles: 2 },
+      { month: "2026-01", label: "Jan 2026", count: 2, miles: 3 },
+    ]);
+  });
 });
 
 describe("getActivityHighlights", () => {

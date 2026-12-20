@@ -252,6 +252,35 @@ body {
   transition: color 300ms ease;
 }
 
+#root .strava-tabs .nav-link {
+  color: var(--theme-color) !important;
+  transition: none;
+
+  &:hover {
+    background-color: var(--theme-nav-hover-bg);
+    color: var(--theme-nav-hover-color) !important;
+  }
+
+  &.active {
+    background-color: var(--theme-nav-active-bg);
+    border-color: var(--theme-nav-active-border);
+    border-bottom-color: var(--theme-nav-active-bg);
+    color: var(--theme-nav-active-color) !important;
+  }
+}
+
+.strava-tabs {
+  border-bottom-color: var(--theme-nav-active-border);
+}
+
+.strava-tab-content {
+  background-color: var(--theme-card-bg);
+  border: 0.0625rem solid var(--theme-nav-active-border);
+  border-top: 0;
+  color: var(--theme-color);
+  padding: 1.5rem;
+}
+
 a {
   color: var(--theme-link);
   transition: color 300ms ease;

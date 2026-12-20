@@ -8,6 +8,7 @@ interface GarminActivityCardProps {
 
 export const GarminActivityCard = ({ activities }: GarminActivityCardProps) => {
   const [isSyncing, setIsSyncing] = useState(false);
+  const [visibleActivityCount, setVisibleActivityCount] = useState(10);
   const [syncMessage, setSyncMessage] = useState<{
     type: "success" | "error" | "info";
     text: string;
@@ -186,7 +187,7 @@ export const GarminActivityCard = ({ activities }: GarminActivityCardProps) => {
             <span aria-hidden="true">📋 </span>Recent Activities
           </h3>
           <div className="row activities-list">
-            {activities.slice(0, 10).map((activity) => (
+            {activities.slice(0, visibleActivityCount).map((activity) => (
               <div key={activity.id} className="activity-item">
                 <div className="activity-icon">
                   {getActivityIcon(activity.type)}
@@ -243,6 +244,21 @@ export const GarminActivityCard = ({ activities }: GarminActivityCardProps) => {
               </div>
             ))}
           </div>
+          <p role="status" className="small text-muted mt-3 mb-2">
+            Showing {Math.min(visibleActivityCount, activities.length)} of{" "}
+            {activities.length} activities.
+          </p>
+          {visibleActivityCount < activities.length && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() =>
+                setVisibleActivityCount((count) => count + 20)
+              }
+            >
+              Load more activities
+            </button>
+          )}
         </div>
       </div>
     </div>
