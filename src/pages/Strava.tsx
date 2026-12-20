@@ -385,7 +385,7 @@ export const StravaPage = () => {
               )}
               <button
                 type="button"
-                className="btn btn-accent"
+                className="btn btn-info"
                 onClick={() => {
                   setSelectedActivityTypes([]);
                   setDateRange("all");

@@ -38,7 +38,7 @@ export const WeightSummaryCard = (props: WeightSummaryCardProps) => {
         Slimming World details
       </div>
       <div className="card-body">
-        <p>
+        <div>
           <span aria-hidden="true">📅 </span>Joined: <strong>{joinDate}</strong>
           <br />
           <span aria-hidden="true">🏁 </span>Start weight:{" "}
@@ -51,7 +51,7 @@ export const WeightSummaryCard = (props: WeightSummaryCardProps) => {
           <WeightConverter lbs={mostRecent.weight} />
           {/* <br />
           Total lost: <WeightConverter lbs={totalLostFormatted} /> */}
-        </p>
+        </div>
       </div>
     </div>
   );
