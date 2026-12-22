@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ContentBlockGrid } from "../../../components/content/ContentBlockGrid";
 
@@ -28,5 +28,25 @@ describe("ContentBlockGrid", () => {
         includeUnpublished: false,
       });
     });
+  });
+
+  it("ignores an obsolete request while a new page is loading", async () => {
+    let rejectOld!: (reason: Error) => void;
+    let resolveNew!: (value: never[]) => void;
+    mocks.getContentBlocksForPage
+      .mockImplementationOnce(() => new Promise((_, reject) => { rejectOld = reject; }))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveNew = resolve; }));
+    mocks.createContentService.mockReturnValue({
+      getContentBlocksForPage: mocks.getContentBlocksForPage,
+    });
+
+    const { rerender } = render(<ContentBlockGrid page="home" />);
+    rerender(<ContentBlockGrid page="about" />);
+
+    await act(async () => { rejectOld(new Error("obsolete failure")); });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    await act(async () => { resolveNew([]); });
+    expect(screen.getByText("No content blocks found for this page.")).toBeInTheDocument();
   });
 });

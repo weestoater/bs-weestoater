@@ -1,8 +1,14 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { Profiler, StrictMode } from "react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { StravaPage } from "../../pages/Strava";
+import type { StravaActivityPage, StravaPageFilters } from "../../utils/stravaApi";
+import type { StravaActivity } from "../../interfaces/StravaActivity";
+import { countActivityTypes, filterActivitiesByType } from "../../utils/stravaActivityType";
+import { filterActivitiesByCalendarDate, filterActivitiesByDateRange } from "../../utils/stravaDateRange";
+import { getActivityHighlights, getMonthlyActivityTrends, summarizeActivities } from "../../utils/stravaStats";
 
-const { fetchStravaActivities, baseActivity } = vi.hoisted(() => {
+const { fetchStravaActivities, fetchStravaActivityPage, baseActivity } = vi.hoisted(() => {
   const baseActivity = {
     id: 1001,
     name: "Morning Walk",
@@ -20,21 +26,50 @@ const { fetchStravaActivities, baseActivity } = vi.hoisted(() => {
   };
   return {
     baseActivity,
-    fetchStravaActivities: vi.fn(() => Promise.resolve([baseActivity])),
+    fetchStravaActivities: vi.fn<(signal?: AbortSignal) => Promise<typeof baseActivity[]>>(
+      () => Promise.resolve([baseActivity]),
+    ),
+    fetchStravaActivityPage: vi.fn<(filters: StravaPageFilters, offset: number, limit: number, signal: AbortSignal) => Promise<StravaActivityPage>>(),
   };
 });
 
 vi.mock("../../utils/stravaApi", () => ({
   fetchStravaActivities,
+  fetchStravaActivityPage,
   fetchStravaActivityDetail: vi.fn(),
 }));
 
 vi.mock("ag-charts-react", () => ({ AgCharts: () => null }));
 
+function makePage(activities: StravaActivity[], filters: StravaPageFilters, offset: number, limit: number): StravaActivityPage {
+  let matches = filterActivitiesByDateRange(filterActivitiesByType(activities, filters.types), filters.range);
+  if (filters.range === "year" && filters.year) {
+    matches = filterActivitiesByCalendarDate(matches, `${filters.year}-01-01`, `${filters.year}-12-31`);
+  } else if (filters.range === "custom") {
+    matches = filterActivitiesByCalendarDate(matches, filters.startDate, filters.endDate);
+  }
+  const search = filters.search.trim().toLocaleLowerCase();
+  if (search) matches = matches.filter((activity) => activity.name.toLocaleLowerCase().includes(search));
+  return {
+    activities: matches.slice(offset, offset + limit),
+    highlights: getActivityHighlights(activities),
+    activityCount: activities.length,
+    activityTypes: countActivityTypes(activities),
+    years: [...new Set(activities.map((activity) => activity.startDateLocal.slice(0, 4)))].sort().reverse(),
+    totals: summarizeActivities(matches),
+    monthlyTrends: getMonthlyActivityTrends(matches),
+  };
+}
+
 describe("Strava page", () => {
   beforeEach(() => {
     fetchStravaActivities.mockReset();
     fetchStravaActivities.mockResolvedValue([baseActivity]);
+    fetchStravaActivityPage.mockReset();
+    let history: Promise<StravaActivity[]> | undefined;
+    fetchStravaActivityPage.mockImplementation(async (filters, offset, limit, signal) =>
+      makePage(await (history ??= fetchStravaActivities(signal)), filters, offset, limit),
+    );
   });
 
   test("loads and displays Strava activities with expandable details", async () => {
@@ -117,6 +152,28 @@ describe("Strava page", () => {
     expect(screen.queryByText("Summary")).not.toBeInTheDocument();
   });
 
+  test("aborts the first StrictMode request and ignores its late failure", async () => {
+    let rejectFirst!: (error: Error) => void;
+    fetchStravaActivityPage
+      .mockReturnValueOnce(new Promise((_, reject) => { rejectFirst = reject; }))
+      .mockImplementationOnce(async (filters, offset, limit) => makePage([baseActivity], filters, offset, limit));
+
+    const { unmount } = render(<StrictMode><StravaPage /></StrictMode>);
+    expect(fetchStravaActivityPage).toHaveBeenCalledTimes(2);
+    const firstSignal = fetchStravaActivityPage.mock.calls[0][3];
+    const secondSignal = fetchStravaActivityPage.mock.calls[1][3];
+    expect(firstSignal?.aborted).toBe(true);
+    expect(secondSignal?.aborted).toBe(false);
+    expect(await screen.findByText("Morning Walk")).toBeInTheDocument();
+
+    await act(async () => rejectFirst(new Error("Cancelled request")));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Morning Walk")).toBeInTheDocument();
+
+    unmount();
+    expect(secondSignal?.aborted).toBe(true);
+  });
+
   test.each([
     [new Error("Strava is unavailable"), "Strava is unavailable"],
     ["unexpected response", "Failed to load Strava activities"],
@@ -174,17 +231,17 @@ describe("Strava page", () => {
     render(<StravaPage />);
 
     fireEvent.change(await screen.findByLabelText("Search activity names"), { target: { value: " pArK " } });
-    expect(screen.getByText("2 Strava activities found.")).toBeInTheDocument();
+    expect(await screen.findByText("2 Strava activities found.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Date range"), { target: { value: "year" } });
     fireEvent.change(screen.getByLabelText("Year"), { target: { value: "2025" } });
-    expect(screen.getByText("1 Strava activity found.")).toBeInTheDocument();
+    expect(await screen.findByText("1 Strava activity found.")).toBeInTheDocument();
     expect(screen.getByText("Park Walk")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Date range"), { target: { value: "custom" } });
     fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-01-01" } });
     fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-01-31" } });
     fireEvent.click(screen.getByRole("button", { name: /Run \(1\)/ }));
-    expect(screen.getByText("1 Strava Run activity found.")).toBeInTheDocument();
+    expect(await screen.findByText("1 Strava Run activity found.")).toBeInTheDocument();
     expect(screen.getByText("Park Run")).toBeInTheDocument();
     expect(screen.queryByText("Park Walk")).not.toBeInTheDocument();
 
@@ -195,8 +252,70 @@ describe("Strava page", () => {
     expect(screen.getByText("Correct the date range on the Activities tab to see monthly trends.")).toBeVisible();
     fireEvent.click(screen.getByRole("tab", { name: "Activities" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(screen.getByText("3 Strava activities found.")).toBeInTheDocument();
+    expect(await screen.findByText("3 Strava activities found.")).toBeInTheDocument();
     expect(screen.getByLabelText("Search activity names")).toHaveValue("");
+  });
+
+  test("updates the search input before deferred results and converges on the latest query", async () => {
+    fetchStravaActivities.mockResolvedValueOnce([
+      { ...baseActivity, id: 1, name: "Park Walk" },
+      { ...baseActivity, id: 2, name: "Hill Walk" },
+    ]);
+    const commits: { search: string; results: string }[] = [];
+    render(
+      <Profiler id="strava" onRender={() => {
+        const search = screen.queryByLabelText<HTMLInputElement>("Search activity names");
+        const results = screen.queryByText(/Strava activit(?:y|ies) found\./);
+        if (search && results) commits.push({ search: search.value, results: results.textContent ?? "" });
+      }}>
+        <StravaPage />
+      </Profiler>,
+    );
+    const input = await screen.findByLabelText("Search activity names");
+    fireEvent.change(input, { target: { value: "Park" } });
+
+    expect(commits).toContainEqual({ search: "Park", results: "2 Strava activities found." });
+    expect(await screen.findByText("1 Strava activity found.")).toBeInTheDocument();
+    expect(screen.getByText("Park Walk")).toBeInTheDocument();
+    expect(screen.queryByText("Hill Walk")).not.toBeInTheDocument();
+  });
+
+  test("ignores an older filtered request when a newer search finishes first", async () => {
+    const activities = [
+      { ...baseActivity, id: 1, name: "Park Walk" },
+      { ...baseActivity, id: 2, name: "Hill Walk" },
+    ];
+    fetchStravaActivities.mockResolvedValueOnce(activities);
+    render(<StravaPage />);
+    const input = await screen.findByLabelText("Search activity names");
+    let resolveOld!: (value: StravaActivityPage) => void;
+    fetchStravaActivityPage.mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve; }));
+    fireEvent.change(input, { target: { value: "Park" } });
+    const calls = fetchStravaActivityPage.mock.calls;
+    const oldRequest = calls[calls.length - 1];
+    expect(oldRequest?.[0].search).toBe("Park");
+    fireEvent.change(input, { target: { value: "Hill" } });
+    expect(await screen.findByText("Hill Walk")).toBeInTheDocument();
+    expect(oldRequest?.[3].aborted).toBe(true);
+    await act(async () => resolveOld(makePage(activities, oldRequest![0], 0, 21)));
+    expect(screen.getByText("Hill Walk")).toBeInTheDocument();
+    expect(screen.queryByText("Park Walk")).not.toBeInTheDocument();
+  });
+
+  test("retries a failed next page without losing the first page", async () => {
+    const activities = Array.from({ length: 22 }, (_, index) => ({
+      ...baseActivity, id: index + 1, name: `Walk ${index + 1}`,
+    }));
+    fetchStravaActivities.mockResolvedValueOnce(activities);
+    render(<StravaPage />);
+    await screen.findByText("Showing 21 of 22 activities.");
+    fetchStravaActivityPage.mockRejectedValueOnce(new Error("Page unavailable"));
+    fireEvent.click(screen.getByRole("button", { name: "Load more activities" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Page unavailable");
+    expect(screen.getByText("Walk 1")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Showing 22 of 22 activities.")).toBeInTheDocument();
+    expect(screen.getByText("Walk 22")).toBeInTheDocument();
   });
 
   test("keeps totals and monthly trends across all matches while loading cards in batches", async () => {
@@ -213,8 +332,9 @@ describe("Strava page", () => {
 
     expect(await screen.findByText("41 Strava activities found.")).toBeInTheDocument();
     expect(screen.getByText("41.0 mi")).toBeInTheDocument();
-    expect(screen.getByText("Showing 20 of 41 activities.")).toBeInTheDocument();
-    expect(screen.queryByText("Walk 21")).not.toBeInTheDocument();
+    expect(screen.getByText("Showing 21 of 41 activities.")).toBeInTheDocument();
+    expect(screen.getByText("Walk 21")).toBeInTheDocument();
+    expect(screen.queryByText("Walk 22")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Monthly trends" }));
     fireEvent.click(screen.getByText("View monthly trends as a table"));
     const table = screen.getByRole("table", { name: "Monthly activity count and distance" });
@@ -223,13 +343,12 @@ describe("Strava page", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Activities" }));
     fireEvent.click(screen.getByRole("button", { name: "Load more activities" }));
-    expect(screen.getByText("Showing 40 of 41 activities.")).toBeInTheDocument();
-    expect(screen.getByText("Walk 21")).toBeInTheDocument();
+    expect(await screen.findByText("Showing 41 of 41 activities.")).toBeInTheDocument();
+    expect(screen.getByText("Walk 22")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Search activity names"), { target: { value: "Walk" } });
-    expect(screen.getByText("Showing 20 of 41 activities.")).toBeInTheDocument();
+    expect(await screen.findByText("Showing 21 of 41 activities.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Load more activities" }));
-    fireEvent.click(screen.getByRole("button", { name: "Load more activities" }));
-    expect(screen.getByText("Showing 41 of 41 activities.")).toBeInTheDocument();
+    expect(await screen.findByText("Showing 41 of 41 activities.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Load more activities" })).not.toBeInTheDocument();
   });
 
@@ -243,6 +362,7 @@ describe("Strava page", () => {
     fireEvent.change(await screen.findByLabelText("Search activity names"), {
       target: { value: "Park" },
     });
+    await screen.findByText("1 Strava activity found.");
     const activitiesTab = screen.getByRole("tab", { name: "Activities" });
     const trendsTab = screen.getByRole("tab", { name: "Monthly trends" });
     expect(activitiesTab).toHaveAttribute("aria-selected", "true");

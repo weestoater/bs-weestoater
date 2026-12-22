@@ -139,4 +139,22 @@ describe("useDataFetch", () => {
     await waitFor(() => expect(result.current.data).toBe("updated"));
     expect(nextOnSuccess).toHaveBeenCalledWith("updated");
   });
+
+  it("ignores results from the first StrictMode effect after cleanup", async () => {
+    let resolveFirst!: (value: string) => void;
+    const fetchFn = vi.fn()
+      .mockReturnValueOnce(new Promise<string>((resolve) => { resolveFirst = resolve; }))
+      .mockResolvedValueOnce("current");
+    const onSuccess = vi.fn();
+    const { result } = renderHook(() => useDataFetch(fetchFn, { onSuccess }), {
+      reactStrictMode: true,
+    });
+
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(result.current.data).toBe("current"));
+    await act(async () => resolveFirst("stale"));
+    expect(result.current.data).toBe("current");
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+    expect(onSuccess).toHaveBeenCalledWith("current");
+  });
 });

@@ -32,6 +32,7 @@ export const SeasonPage = () => {
   useEffect(() => {
     if (!isValid || !seasonId) return;
 
+    let cancelled = false;
     const loadSeasonData = async () => {
       setLoading(true);
       setError(null);
@@ -42,6 +43,7 @@ export const SeasonPage = () => {
 
         // Fetch complete season data from database
         const seasonData = await db.getFootballSeasonComplete(seasonId);
+        if (cancelled) return;
 
         if (!seasonData) {
           throw new Error(`Season ${seasonId} not found in database`);
@@ -83,14 +85,19 @@ export const SeasonPage = () => {
           topScorers,
         });
       } catch (err) {
-        console.error(`Failed to load data for season ${seasonId}:`, err);
-        setError(`Unable to load data for ${seasonId} season`);
+        if (!cancelled) {
+          console.error(`Failed to load data for season ${seasonId}:`, err);
+          setError(`Unable to load data for ${seasonId} season`);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     loadSeasonData();
+    return () => {
+      cancelled = true;
+    };
   }, [seasonId, isValid]);
 
   // Redirect if invalid season

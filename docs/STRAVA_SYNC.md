@@ -4,7 +4,9 @@ The Strava page reads activities from Supabase (`strava_activities`). An admin r
 
 Expanded activities display their kudos count when it is greater than zero. Counts are refreshed from Strava on every sync; existing activities show "Kudos unavailable" until they have been synced after the kudos migration and updated function are deployed.
 
-On the Strava page, the **Activities** tab offers filters by type, name, rolling date range, calendar year, or custom dates (inclusive). The **Monthly trends** tab shows a chart and table of activity counts and distance. Totals and trends reflect all matching activities, and filters remain applied when switching tabs. Activity cards initially show 20 matches, with **Load more activities** revealing another 20 at a time. This limits rendered cards, not the initial data download.
+On the Strava page, the **Activities** tab offers filters by type, name, rolling date range, calendar year, or custom dates (inclusive). The **Monthly trends** tab shows a chart and table of activity counts and distance. Totals and trends reflect all matching activities, and filters remain applied when switching tabs. Activity cards load from Supabase in batches of 21; **Load more activities** requests the next batch. Totals, trends and activity highlights are calculated over the full history in the database.
+
+Deploy the `20261222150000_strava_paging.sql` migration before deploying a frontend that uses paging. The page reports an error and offers a retry if the database function is unavailable.
 
 ## One-time setup
 

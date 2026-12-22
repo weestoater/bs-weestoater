@@ -119,7 +119,7 @@ function addHighlight(
   highlights.set(activityId, activityHighlights);
 }
 
-function ordinal(value: number): string {
+export function ordinal(value: number): string {
   const lastTwoDigits = value % 100;
   const suffix =
     lastTwoDigits >= 11 && lastTwoDigits <= 13

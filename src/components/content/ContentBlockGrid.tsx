@@ -22,6 +22,7 @@ export const ContentBlockGrid = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchBlocks = async () => {
       try {
         setLoading(true);
@@ -32,16 +33,21 @@ export const ContentBlockGrid = ({
           includeUnpublished,
         });
 
-        setBlocks(data);
+        if (!cancelled) setBlocks(data);
       } catch (err) {
-        console.error("Error fetching content blocks:", err);
-        setError("Failed to load content blocks");
+        if (!cancelled) {
+          console.error("Error fetching content blocks:", err);
+          setError("Failed to load content blocks");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchBlocks();
+    return () => {
+      cancelled = true;
+    };
   }, [page, includeUnpublished]);
 
   if (loading) {

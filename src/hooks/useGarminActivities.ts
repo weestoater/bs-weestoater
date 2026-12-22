@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getSupabaseClient } from "../../backend/index.js";
 import { GarminActivity } from "../interfaces/GarminActivity";
 
@@ -36,8 +36,10 @@ export function useGarminActivities(
   const [activities, setActivities] = useState<GarminActivity[]>(fallbackData);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const requestId = useRef(0);
 
   const fetchActivities = async () => {
+    const currentRequest = ++requestId.current;
     // If Supabase is not configured, use fallback data
     if (!supabase) {
       console.log("Supabase not configured, using fallback data");
@@ -63,6 +65,7 @@ export function useGarminActivities(
       }
 
       const { data, error: fetchError } = await query;
+      if (currentRequest !== requestId.current) return;
 
       if (fetchError) {
         throw fetchError;
@@ -106,17 +109,19 @@ export function useGarminActivities(
 
       setActivities(transformedActivities);
     } catch (err) {
+      if (currentRequest !== requestId.current) return;
       console.error("Error fetching activities from Supabase:", err);
       setError(err as Error);
       // Fall back to provided data on error
       setActivities(fallbackData);
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchActivities();
+    return () => { requestId.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [limit, type]);
 
@@ -142,6 +147,7 @@ export function useGarminActivityStats() {
       return;
     }
 
+    let cancelled = false;
     const fetchStats = async () => {
       try {
         setLoading(true);
@@ -149,18 +155,21 @@ export function useGarminActivityStats() {
           .from("garmin_activity_summary")
           .select("*");
 
+        if (cancelled) return;
         if (fetchError) throw fetchError;
 
         setStats(data);
       } catch (err) {
+        if (cancelled) return;
         console.error("Error fetching activity stats:", err);
         setError(err as Error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchStats();
+    return () => { cancelled = true; };
   }, []);
 
   return { stats, loading, error };

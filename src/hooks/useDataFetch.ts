@@ -109,6 +109,7 @@ export function useDataFetch<T>(
   const [loading, setLoading] = useState(!skip);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
+  const generationRef = useRef(0);
   const fetchRef = useRef(fetchFn);
 
   // Update fetch function ref when it changes
@@ -121,11 +122,13 @@ export function useDataFetch<T>(
   }, []);
 
   const fetchData = useCallback(async () => {
+    const generation = generationRef.current;
+    const isCurrent = () => mountedRef.current && generationRef.current === generation;
     // Check cache first
     if (cacheTTL > 0 && cacheKey) {
       const cached = cache.get(cacheKey);
       if (cached && Date.now() - cached.timestamp < cacheTTL) {
-        if (mountedRef.current) {
+        if (isCurrent()) {
           setData(cached.data as T);
           setLoading(false);
           setError(null);
@@ -140,7 +143,7 @@ export function useDataFetch<T>(
 
       const result = await fetchRef.current();
 
-      if (mountedRef.current) {
+      if (isCurrent()) {
         setData(result);
         setError(null);
 
@@ -155,7 +158,7 @@ export function useDataFetch<T>(
         onSuccess?.(result);
       }
     } catch (err) {
-      if (mountedRef.current) {
+      if (isCurrent()) {
         const errorMessage =
           err instanceof Error ? err.message : "An error occurred";
         setError(errorMessage);
@@ -163,7 +166,7 @@ export function useDataFetch<T>(
         onError?.(err instanceof Error ? err : new Error(errorMessage));
       }
     } finally {
-      if (mountedRef.current) {
+      if (isCurrent()) {
         setLoading(false);
       }
     }
@@ -180,6 +183,7 @@ export function useDataFetch<T>(
     // Cleanup function
     return () => {
       mountedRef.current = false;
+      generationRef.current += 1;
     };
   }, [skip, fetchData]); // Only re-run if skip or fetchData changes
 

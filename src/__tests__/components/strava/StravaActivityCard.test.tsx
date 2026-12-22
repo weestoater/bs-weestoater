@@ -71,6 +71,14 @@ describe("StravaActivityCard", () => {
     expect(mocks.fetchStravaActivityDetail).not.toHaveBeenCalled();
   });
 
+  it("does not decode an unchanged route when the parent rerenders", () => {
+    const { rerender } = render(<StravaActivityCard activity={activity} />);
+
+    rerender(<StravaActivityCard activity={activity} />);
+
+    expect(mocks.decodePolyline).toHaveBeenCalledOnce();
+  });
+
   it("allows multiple activity details to stay open", async () => {
     mocks.fetchStravaActivityDetail.mockResolvedValue(activityDetail);
     const { container } = render(
@@ -105,6 +113,7 @@ describe("StravaActivityCard", () => {
     expect(screen.getByText("186 bpm")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Route Map" })).toBeInTheDocument();
     expect(mocks.decodePolyline).toHaveBeenLastCalledWith("summary-route");
+    expect(mocks.decodePolyline).toHaveBeenCalledOnce();
 
     fireEvent.click(screen.getByRole("button", { name: /Collapse details/ }));
     fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));

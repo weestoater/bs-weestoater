@@ -15,23 +15,29 @@ export const AgilePage = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const loadArticles = async () => {
       try {
         setLoading(true);
         const client = getSupabaseClient();
         const db = createDatabaseService(client);
         const data = await db.getArticles({ category: "Agile" });
-        setArticles(data || []);
+        if (!cancelled) setArticles(data || []);
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load articles",
-        );
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load articles",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     loadArticles();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (

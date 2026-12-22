@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { RouteMap } from './RouteMap';
 import { decodePolyline } from '../../utils/polylineDecoder';
 import { fetchStravaActivityDetail } from '../../utils/stravaApi';
@@ -35,7 +35,7 @@ function decodeSafely(polyline: string | null) {
  * Displays a single live Strava activity. Details (route map, calories,
  * description) are fetched the first time the card is expanded.
  */
-export function StravaActivityCard({
+export const StravaActivityCard = memo(function StravaActivityCard({
   activity,
   highlights = [],
 }: StravaActivityCardProps) {
@@ -51,7 +51,11 @@ export function StravaActivityCard({
   const elevationFt = activity.elevationGainM * FEET_PER_METER;
   const activityCategory = getActivityCategory(activity.sportType);
   const dateTime = formatActivityDateTime(activity.startDateLocal);
-  const coordinates = decodeSafely(detail?.polyline ?? activity.polyline);
+  const polyline = detail?.polyline ?? activity.polyline;
+  const coordinates = useMemo(
+    () => decodeSafely(polyline),
+    [polyline],
+  );
 
   const handleExpand = async (next: boolean) => {
     setExpanded(next);
@@ -182,4 +186,4 @@ export function StravaActivityCard({
     </div>
   </div>  
   );
-}
+});
