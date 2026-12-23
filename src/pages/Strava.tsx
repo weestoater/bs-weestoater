@@ -8,7 +8,7 @@ import type { KeyboardEvent } from "react";
 import { PageTitleH1 } from "../components/global/pageTitleHeading";
 import { BackToTop } from "../components/global/BackToTop";
 import { ErrorAlert } from "../components/global/ErrorAlert";
-import { LoadingSpinner } from "../components/global/LoadingSpinner";
+import { SkeletonCard } from "../components/global/SkeletonLoaders";
 
 import { StravaActivityCard } from "../components/strava/StravaActivityCard";
 import { StravaActivityFilters } from "../components/strava/StravaActivityFilters";
@@ -100,9 +100,23 @@ export const StravaPage = () => {
         keywords="Strava, activities, training, workouts"
       />
 
+      <p className="visually-hidden" role="status">
+        {loading && !page ? "Loading Strava activities..." : ""}
+      </p>
       {loading && !page && (
-        <div className="text-center my-5">
-          <LoadingSpinner />
+        <div aria-busy="true">
+          <div className="row g-3 mb-4" aria-hidden="true">
+            {[0, 1, 2, 3].map((item) => (
+              <div className="col-6 col-md-3" key={item}>
+                <div className="card p-2"><div className="skeleton skeleton-stat"></div></div>
+              </div>
+            ))}
+          </div>
+          <div className="row g-3">
+            {[0, 1, 2].map((item) => (
+              <div className="col-lg-4" key={item}><SkeletonCard decorative /></div>
+            ))}
+          </div>
         </div>
       )}
 

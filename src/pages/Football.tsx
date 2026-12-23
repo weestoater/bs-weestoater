@@ -3,7 +3,7 @@ import { BackToTop } from "../components/global/BackToTop";
 import { ErrorAlert } from "../components/global/ErrorAlert";
 import { FootballIntro } from "../content/football/footballIntro";
 import { FootballSeasonResults } from "../components/football/footballSeasonResults";
-import { SkeletonCard } from "../components/global/SkeletonLoaders";
+import { SkeletonCard, SkeletonChart, SkeletonGrid } from "../components/global/SkeletonLoaders";
 import {
   getSupabaseClient,
   createDatabaseService,
@@ -94,22 +94,6 @@ export const FootballPage = () => {
   const goalsData = data?.goalsData || null;
   const currentSeasonDisplay = data?.currentSeasonDisplay || "";
 
-  if (loading) {
-    return (
-      <div className="container-fluid">
-        <SkeletonCard />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="container-fluid">
-        <ErrorAlert className="mt-4">{error}</ErrorAlert>
-      </div>
-    );
-  }
-
   const seasons = currentSeasonDisplay ? [currentSeasonDisplay] : [];
 
   return (
@@ -119,16 +103,41 @@ export const FootballPage = () => {
         description="Comprehensive Motherwell FC match results, goal scorers, and season statistics. Track the Steelmen's performance with interactive data visualizations and detailed analytics."
         keywords="Motherwell FC, football statistics, Scottish football, Motherwell results, goal scorers, match data, SPFL"
       />
-      <div className="row">
-        <FootballIntro />
-        {matchesData && goalsData && (
-          <FootballSeasonResults
-            season={seasons}
-            matches={matchesData}
-            goals={goalsData}
-          />
-        )}
-      </div>
+      <p className="visually-hidden" role="status">
+        {loading ? "Loading football results..." : data && !error ? "Football results loaded." : ""}
+      </p>
+      {error && <ErrorAlert className="mt-4">{error}</ErrorAlert>}
+      {!error && (
+        <div className="row">
+          <FootballIntro />
+          <div aria-busy={loading}>
+            {loading ? (
+              <>
+                <div className="card p-3 mt-4 mb-4" aria-hidden="true">
+                  <div className="row g-2">
+                    {[0, 1, 2, 3, 4, 5].map((item) => (
+                      <div className="col-6 col-md-4 col-lg-2" key={item}>
+                        <div className="skeleton skeleton-stat"></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="row mt-4">
+                  <div className="col-lg-4 col-md-6 mb-4"><SkeletonChart decorative /></div>
+                  <div className="col-lg-4 col-md-6 mb-4"><SkeletonGrid decorative /></div>
+                  <div className="col-lg-4 col-md-6 mb-4"><SkeletonCard decorative /></div>
+                </div>
+              </>
+            ) : matchesData && goalsData && (
+              <FootballSeasonResults
+                season={seasons}
+                matches={matchesData}
+                goals={goalsData}
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       <BackToTop />
     </div>

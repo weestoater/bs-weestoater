@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import {
   SkeletonCard,
   SkeletonGrid,
@@ -11,9 +11,8 @@ describe("SkeletonLoaders", () => {
     it("renders skeleton card with loading state", () => {
       const { container } = render(<SkeletonCard />);
 
-      const skeleton = container.querySelector('[aria-busy="true"]');
-      expect(skeleton).toBeInTheDocument();
-      expect(skeleton).toHaveAttribute("aria-live", "polite");
+      expect(screen.getByRole("status")).toHaveTextContent("Loading content...");
+      expect(container.querySelector(".skeleton-card")).toHaveAttribute("aria-hidden", "true");
     });
 
     it("has correct CSS classes", () => {
@@ -29,9 +28,8 @@ describe("SkeletonLoaders", () => {
     it("renders skeleton grid with loading state", () => {
       const { container } = render(<SkeletonGrid />);
 
-      const skeleton = container.querySelector('[aria-busy="true"]');
-      expect(skeleton).toBeInTheDocument();
-      expect(skeleton).toHaveAttribute("aria-live", "polite");
+      expect(screen.getByRole("status")).toHaveTextContent("Loading table...");
+      expect(container.querySelector(".skeleton-grid")).toHaveAttribute("aria-hidden", "true");
     });
 
     it("renders grid header and rows", () => {
@@ -54,9 +52,8 @@ describe("SkeletonLoaders", () => {
     it("renders skeleton chart with loading state", () => {
       const { container } = render(<SkeletonChart />);
 
-      const skeleton = container.querySelector('[aria-busy="true"]');
-      expect(skeleton).toBeInTheDocument();
-      expect(skeleton).toHaveAttribute("aria-live", "polite");
+      expect(screen.getByRole("status")).toHaveTextContent("Loading chart...");
+      expect(container.querySelector(".skeleton-chart")).toHaveAttribute("aria-hidden", "true");
     });
 
     it("renders chart title and body", () => {
@@ -74,6 +71,13 @@ describe("SkeletonLoaders", () => {
       const { container } = render(<SkeletonChart />);
 
       expect(container.querySelector(".skeleton-chart")).toBeInTheDocument();
+    });
+
+    it("can render decorative shapes without duplicating an existing announcement", () => {
+      const { container } = render(<SkeletonCard decorative />);
+
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(container.querySelector(".skeleton-card")).toHaveAttribute("aria-hidden", "true");
     });
   });
 });

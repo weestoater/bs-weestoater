@@ -73,14 +73,15 @@ vi.mock("../../components/football/footballSeasonResults", () => ({
   ),
 }));
 
-vi.mock("../../components/global/SkeletonLoaders", () => ({
-  SkeletonCard: () => <div data-testid="skeleton-loader">Loading...</div>,
-}));
-
 describe("FootballPage", () => {
-  it("shows loading skeleton initially", () => {
-    render(<FootballPage />);
-    expect(screen.getByTestId("skeleton-loader")).toBeInTheDocument();
+  it("shows loading skeleton initially", async () => {
+    const { container } = render(<FootballPage />);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading football results...");
+    expect(container.querySelector('[aria-busy="true"]')).toContainElement(
+      container.querySelector('.skeleton-grid[aria-hidden="true"]'),
+    );
+    expect(screen.getByRole("heading", { name: "Motherwell FC Stats & Results" })).toBeVisible();
+    expect(await screen.findByTestId("football-season-results")).toBeInTheDocument();
   });
 
   it("renders the page with correct title after loading", async () => {
@@ -88,7 +89,7 @@ describe("FootballPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Motherwell FC Stats & Results"),
+        screen.getByTestId("football-season-results"),
       ).toBeInTheDocument();
     });
   });
@@ -109,6 +110,7 @@ describe("FootballPage", () => {
       expect(resultsSection).toBeInTheDocument();
     });
 
+    expect(screen.getByRole("status")).toHaveTextContent("Football results loaded.");
     expect(screen.getByText("Season: 2025-26")).toBeInTheDocument();
     expect(screen.getByText("Has Matches: Yes")).toBeInTheDocument();
     expect(screen.getByText("Has Goals: Yes")).toBeInTheDocument();

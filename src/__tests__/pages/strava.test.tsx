@@ -146,9 +146,12 @@ describe("Strava page", () => {
 
   test("shows the loading indicator while activities are pending", () => {
     fetchStravaActivities.mockReturnValueOnce(new Promise(() => {}));
-    render(<StravaPage />);
+    const { container } = render(<StravaPage />);
 
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading Strava activities...");
+    expect(container.querySelector('[aria-busy="true"]')).toContainElement(
+      container.querySelector('.skeleton-card[aria-hidden="true"]'),
+    );
     expect(screen.queryByText("Summary")).not.toBeInTheDocument();
   });
 

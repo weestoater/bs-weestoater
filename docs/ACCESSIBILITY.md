@@ -32,6 +32,8 @@ If you are contributing content or code, please follow these guardrails so we do
       - Controls have clear, accessible labels (programmatic name that matches the action/field purpose).
       - Custom controls expose proper semantics/state (role, name, value; toggles/expanded/selected announced).
       - Dynamic updates are announced appropriately (errors, async status, validation, toasts via ARIA live regions as needed).
+      - For skeleton loaders, hide decorative shapes from assistive technology and provide a separate, meaningful loading status. Mark the updating content busy where appropriate; avoid duplicate announcements.
+      - Keep shimmer brief and provide a static appearance when reduced motion is requested. Check skeletons in each theme.
 - **Documentation and content**
   - Use a logical heading hierarchy (do not skip levels).
   - Use real list elements (not just formatted to look like a list; same with headings).

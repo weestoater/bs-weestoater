@@ -125,11 +125,13 @@ describe("StravaActivityCard", () => {
     ["unexpected response", "Failed to load activity details"],
   ])("shows an error when activity detail loading fails", async (error, message) => {
     mocks.fetchStravaActivityDetail.mockRejectedValue(error);
-    render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
+    const { container } = render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(container.querySelector(".accordion-body")).toHaveAttribute("aria-busy", "false");
+    expect(container.querySelector(".skeleton-detail")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Collapse details/ }),
     ).toHaveAttribute("aria-expanded", "true");
@@ -142,12 +144,15 @@ describe("StravaActivityCard", () => {
         resolveDetail = resolve;
       }),
     );
-    render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
+    const { container } = render(<StravaActivityCard activity={{ ...activity, polyline: null }} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Loading details",
     );
+    expect(screen.getByText("3.1 mi")).toBeVisible();
+    expect(container.querySelector(".accordion-body")).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelector(".skeleton-detail")?.parentElement).toHaveAttribute("aria-hidden", "true");
     fireEvent.click(screen.getByRole("button", { name: /Collapse details/ }));
     fireEvent.click(screen.getByRole("button", { name: /Expand details/ }));
 
@@ -156,6 +161,9 @@ describe("StravaActivityCard", () => {
     await waitFor(() => {
       expect(screen.getByText("A clear morning route.")).toBeInTheDocument();
     });
+    expect(screen.getByRole("status")).toHaveTextContent("Activity details loaded.");
+    expect(container.querySelector(".accordion-body")).toHaveAttribute("aria-busy", "false");
+    expect(container.querySelector(".skeleton-detail")).not.toBeInTheDocument();
   });
 
   it("ignores malformed activity polylines without breaking the card", () => {

@@ -96,9 +96,11 @@ export const StravaActivityCard = memo(function StravaActivityCard({
           <i className="bi bi-calendar3 me-1"></i>
             {dateTime}
         </summary>
-        <div className="accordion-body">
+        <p className="visually-hidden" role="status">
+          {expanded && detailLoading ? 'Loading details' : expanded && detail ? 'Activity details loaded.' : ''}
+        </p>
+        <div className="accordion-body" aria-busy={detailLoading}>
           <h2>{activity.name}</h2>
-          {detailLoading && <p role="status">Loading details</p>}
           {detailError && <p role="alert">{detailError}</p>}
           <div className="row mb-2">
             <div className="col text-center">
@@ -128,6 +130,13 @@ export const StravaActivityCard = memo(function StravaActivityCard({
             </h3>
             <RouteMap coordinates={coordinates} height="475px" title={activity.name} />
           </div>
+          )}
+
+          {detailLoading && (
+            <div className="mb-3" aria-hidden="true">
+              <div className="skeleton skeleton-text skeleton-text-short"></div>
+              <div className="skeleton skeleton-detail"></div>
+            </div>
           )}
 
           {/* Detailed Stats */}

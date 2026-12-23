@@ -176,9 +176,9 @@ describe("WeightHistoryGrid", () => {
 
   it("has correct aria attributes for grid accessibility", () => {
     const { container } = render(<WeightHistoryGrid details={mockData} />);
-    // Grid is lazy loaded, but container should have aria-busy on skeleton
+    // Grid is lazy loaded, so its decorative skeleton may be shown first.
     const skeleton = container.querySelector(
-      '.skeleton-grid[aria-busy="true"]',
+      '.skeleton-grid[aria-hidden="true"]',
     );
     const grid = container.querySelector('[role="grid"]');
     // Either skeleton or actual grid should be present

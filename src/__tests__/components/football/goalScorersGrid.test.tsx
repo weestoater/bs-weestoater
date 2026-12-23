@@ -37,11 +37,10 @@ describe("GoalScorersGrid", () => {
 
   it("skeleton has proper accessibility attributes", () => {
     const { container } = render(<GoalScorersGrid details={mockGoalScorers} />);
-    // If skeleton is shown, it should have aria-busy and aria-live
     const skeleton = container.querySelector(".skeleton-grid");
     if (skeleton) {
-      expect(skeleton).toHaveAttribute("aria-busy", "true");
-      expect(skeleton).toHaveAttribute("aria-live", "polite");
+      expect(skeleton).toHaveAttribute("aria-hidden", "true");
+      expect(container.querySelector('[role="status"]')).toHaveTextContent("Loading table...");
     }
   });
 });
