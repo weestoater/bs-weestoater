@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Profiler, StrictMode } from "react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { AgCartesianChartOptions } from "ag-charts-community";
 import { StravaPage } from "../../pages/Strava";
 import type { StravaActivityPage, StravaPageFilters } from "../../utils/stravaApi";
 import type { StravaActivity } from "../../interfaces/StravaActivity";
 import { countActivityTypes, filterActivitiesByType } from "../../utils/stravaActivityType";
 import { filterActivitiesByCalendarDate, filterActivitiesByDateRange } from "../../utils/stravaDateRange";
-import { getActivityHighlights, getMonthlyActivityTrends, summarizeActivities } from "../../utils/stravaStats";
+import { getActivityHighlights, getMonthlyActivityTrends, summarizeActivities, type MonthlyActivityTrend } from "../../utils/stravaStats";
 
-const { fetchStravaActivities, fetchStravaActivityPage, baseActivity } = vi.hoisted(() => {
+const { fetchStravaActivities, fetchStravaActivityPage, baseActivity, captureChart } = vi.hoisted(() => {
   const baseActivity = {
     id: 1001,
     name: "Morning Walk",
@@ -30,6 +31,7 @@ const { fetchStravaActivities, fetchStravaActivityPage, baseActivity } = vi.hois
       () => Promise.resolve([baseActivity]),
     ),
     fetchStravaActivityPage: vi.fn<(filters: StravaPageFilters, offset: number, limit: number, signal: AbortSignal) => Promise<StravaActivityPage>>(),
+    captureChart: vi.fn<(options: AgCartesianChartOptions<MonthlyActivityTrend>) => void>(),
   };
 });
 
@@ -39,7 +41,12 @@ vi.mock("../../utils/stravaApi", () => ({
   fetchStravaActivityDetail: vi.fn(),
 }));
 
-vi.mock("ag-charts-react", () => ({ AgCharts: () => null }));
+vi.mock("ag-charts-react", () => ({
+  AgCharts: ({ options }: { options: AgCartesianChartOptions<MonthlyActivityTrend> }) => {
+    captureChart(options);
+    return null;
+  },
+}));
 
 function makePage(activities: StravaActivity[], filters: StravaPageFilters, offset: number, limit: number): StravaActivityPage {
   let matches = filterActivitiesByDateRange(filterActivitiesByType(activities, filters.types), filters.range);
@@ -48,6 +55,8 @@ function makePage(activities: StravaActivity[], filters: StravaPageFilters, offs
   } else if (filters.range === "custom") {
     matches = filterActivitiesByCalendarDate(matches, filters.startDate, filters.endDate);
   }
+  const month = filters.month;
+  if (month) matches = matches.filter((activity) => activity.startDateLocal.startsWith(month));
   const search = filters.search.trim().toLocaleLowerCase();
   if (search) matches = matches.filter((activity) => activity.name.toLocaleLowerCase().includes(search));
   return {
@@ -66,6 +75,7 @@ describe("Strava page", () => {
     fetchStravaActivities.mockReset();
     fetchStravaActivities.mockResolvedValue([baseActivity]);
     fetchStravaActivityPage.mockReset();
+    captureChart.mockClear();
     let history: Promise<StravaActivity[]> | undefined;
     fetchStravaActivityPage.mockImplementation(async (filters, offset, limit, signal) =>
       makePage(await (history ??= fetchStravaActivities(signal)), filters, offset, limit),
@@ -353,6 +363,16 @@ describe("Strava page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Load more activities" }));
     expect(await screen.findByText("Showing 41 of 41 activities.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Load more activities" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Monthly trends" }));
+    fireEvent.click(screen.getByText("View monthly trends as a table"));
+    fireEvent.click(screen.getByRole("button", { name: "View Dec 2025 activities" }));
+    expect(await screen.findByText("1 Strava activity found.")).toBeVisible();
+    expect(fetchStravaActivityPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ month: "2025-12", search: "Walk" }), 0, 21, expect.any(AbortSignal), undefined,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Clear month" }));
+    expect(await screen.findByText("Showing 21 of 41 activities.")).toBeVisible();
   });
 
   test("switches tabs by keyboard and retains filters for the monthly trends", async () => {
@@ -386,6 +406,74 @@ describe("Strava page", () => {
     expect(activitiesTab).toHaveFocus();
     expect(screen.getByLabelText("Search activity names")).toHaveValue("Park");
     expect(screen.getByText("1 Strava activity found.")).toBeVisible();
+  });
+
+  test("summarises chart points and drills into a month without widening existing filters", async () => {
+    fetchStravaActivities.mockResolvedValueOnce([
+      { ...baseActivity, id: 1, name: "Park Walk", startDateLocal: "2026-01-15T09:00:00Z", distanceM: 3218.688 },
+      { ...baseActivity, id: 2, name: "Park Walk early", startDateLocal: "2026-01-05T09:00:00Z" },
+      { ...baseActivity, id: 3, name: "Park Walk February", startDateLocal: "2026-02-15T09:00:00Z" },
+      { ...baseActivity, id: 4, name: "Hill Walk", startDateLocal: "2026-01-15T09:00:00Z" },
+    ]);
+    render(<StravaPage />);
+    fireEvent.change(await screen.findByLabelText("Search activity names"), { target: { value: "Park" } });
+    fireEvent.change(screen.getByLabelText("Date range"), { target: { value: "custom" } });
+    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-01-10" } });
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-02-20" } });
+    await screen.findByText("2 Strava activities found.");
+    fireEvent.click(screen.getByRole("tab", { name: "Monthly trends" }));
+    await waitFor(() => expect(captureChart).toHaveBeenCalled());
+    const options = captureChart.mock.lastCall![0];
+    const january = options.data!.find((item) => item.month === "2026-01")!;
+    const bar = options.series![0];
+    const line = options.series![1];
+    if (bar.type !== "bar" || line.type !== "line") throw new Error("Expected bar and line series");
+    const expectedSummary = {
+      title: "Jan 2026",
+      data: [
+        { label: "Activities", value: 1 },
+        { label: "Distance", value: "2.0 mi" },
+        { label: "Average distance", value: "2.0 mi" },
+      ],
+    };
+    const barRenderer = bar.tooltip!.renderer!;
+    const lineRenderer = line.tooltip!.renderer!;
+    expect(barRenderer({ datum: january } as Parameters<typeof barRenderer>[0])).toEqual(expectedSummary);
+    expect(lineRenderer({ datum: january } as Parameters<typeof lineRenderer>[0])).toEqual(expectedSummary);
+
+    act(() => {
+      options.listeners!.seriesNodeClick!({
+        type: "seriesNodeClick", event: new MouseEvent("click"), seriesId: "bar",
+        itemId: "2026-01", datum: january, allMatchedParams: [],
+        defaultPrevented: false, preventDefault: () => {},
+      });
+    });
+    expect(await screen.findByText("1 Strava activity found.")).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Activities" })).toHaveFocus();
+    expect(screen.getByText("Showing Jan 2026 within the selected filters.")).toBeVisible();
+    expect(screen.getByLabelText("Search activity names")).toHaveValue("Park");
+    expect(screen.getByLabelText("From date")).toHaveValue("2026-01-10");
+    expect(screen.queryByText("Park Walk early")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear month" }));
+    expect(await screen.findByText("2 Strava activities found.")).toBeVisible();
+    expect(screen.getByLabelText("Search activity names")).toHaveValue("Park");
+  });
+
+  test("table shows the monthly average and provides a keyboard-accessible drill-down", async () => {
+    fetchStravaActivities.mockResolvedValueOnce([
+      { ...baseActivity, id: 1, distanceM: 1609.344 },
+      { ...baseActivity, id: 2, distanceM: 3218.688 },
+      { ...baseActivity, id: 3, startDateLocal: "2026-02-01T09:00:00Z" },
+    ]);
+    render(<StravaPage />);
+    await screen.findByText("3 Strava activities found.");
+    fireEvent.click(screen.getByRole("tab", { name: "Monthly trends" }));
+    fireEvent.click(screen.getByText("View monthly trends as a table"));
+    const row = screen.getByRole("row", { name: /Jan 2026 2 3.0 mi 1.5 mi/ });
+    fireEvent.click(within(row).getByRole("button", { name: "View Jan 2026 activities" }));
+    expect(await screen.findByText("2 Strava activities found.")).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Activities" })).toHaveFocus();
   });
 });
 

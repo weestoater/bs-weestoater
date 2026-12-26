@@ -4,7 +4,7 @@ The Strava page reads activities from Supabase (`strava_activities`). An admin r
 
 Expanded activities display their kudos count when it is greater than zero. Counts are refreshed from Strava on every sync; existing activities show "Kudos unavailable" until they have been synced after the kudos migration and updated function are deployed.
 
-On the Strava page, the **Activities** tab offers filters by type, name, rolling date range, calendar year, or custom dates (inclusive). The **Monthly trends** tab shows a chart and table of activity counts and distance. Totals and trends reflect all matching activities, and filters remain applied when switching tabs. Activity cards load from Supabase in batches of 21; **Load more activities** requests the next batch. Totals, trends and activity highlights are calculated over the full history in the database.
+On the Strava page, the **Activities** tab offers filters by type, name, rolling date range, calendar year, or custom dates (inclusive). The **Monthly trends** tab shows a chart and table of activity counts, distance and average distance. Hover over a bar or point for its summary; select it, or use the table's button, to view that month's activities. The month is applied alongside existing filters and can be removed with **Clear month**. Totals and trends reflect all matching activities, and filters remain applied when switching tabs. Activity cards load from Supabase in batches of 21; **Load more activities** requests the next batch. Totals, trends and activity highlights are calculated over the full history in the database.
 
 Deploy the `20261222150000_strava_paging.sql` migration before deploying a frontend that uses paging. The page reports an error and offers a retry if the database function is unavailable.
 
@@ -48,6 +48,23 @@ Deploy the `20261222150000_strava_paging.sql` migration before deploying a front
 After that the sync button appears on the Strava admin page (`/admin/strava`) for signed-in admins. The first sync stores the summaries and then fills in details for up to 80 activities per run.
 
 Note: if an older `strava_activities` table already existed in the project, the migration's `create table if not exists` kept it and the sync failed with a missing-column error. Rename it first (for example to `strava_activities_legacy`) and re-run the migration.
+
+## Reset activities and sync again
+
+Syncing adds or updates activities but does not remove activities that are already in the database. If the site shows activities that do not belong there:
+
+1. Verify that the connected Strava account is the intended account and check its activity list. Otherwise, unwanted activities may be imported again. The sync prefers the refresh token stored in `strava_tokens` over the `STRAVA_REFRESH_TOKEN` secret; do not clear it unless a valid replacement is configured.
+2. Export `strava_activities` from the correct Supabase project if you need a backup. Pause any scheduled sync before clearing the table.
+3. In that project's Supabase SQL Editor, run:
+
+   ```sql
+   delete from public.strava_activities;
+   ```
+
+   This removes **all** stored activities from the website database, but does not delete them from Strava. The website will show no activities until they are synced again.
+4. Sign in as an admin, open `/admin/strava`, and select **Sync from Strava**. Resume any paused scheduled sync afterwards.
+
+The sync fetches details for up to 80 activities per run. Run it again later as needed, especially if Strava's rate limit is reached.
 
 ## Scheduled sync (optional)
 

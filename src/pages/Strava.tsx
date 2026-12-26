@@ -31,6 +31,7 @@ export const StravaPage = () => {
   const [year, setYear] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState<{ month: string; label: string } | null>(null);
   const deferredSearch = useDeferredValue(search);
   const [visibleCount, setVisibleCount] = useState(ACTIVITY_BATCH_SIZE);
   const [activeTab, setActiveTab] = useState<StravaTab>("activities");
@@ -53,6 +54,7 @@ export const StravaPage = () => {
       year,
       startDate,
       endDate,
+      month: selectedMonth?.month,
     }, offset, ACTIVITY_BATCH_SIZE, controller.signal, offset > 0 ? lastActivityRef.current : undefined)
       .then((data) => {
         if (!cancelled) {
@@ -77,7 +79,7 @@ export const StravaPage = () => {
       cancelled = true;
       controller.abort();
     };
-  }, [selectedActivityTypes, deferredSearch, dateRange, year, startDate, endDate, visibleCount, invalidDateRange, retry]);
+  }, [selectedActivityTypes, deferredSearch, dateRange, year, startDate, endDate, selectedMonth, visibleCount, invalidDateRange, retry]);
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     let nextTab: StravaTab;
@@ -177,6 +179,16 @@ export const StravaPage = () => {
           </section>
           )}
 
+          {selectedMonth && (
+            <p>
+              Showing {selectedMonth.label} within the selected filters.{" "}
+              <button type="button" className="btn btn-info" onClick={() => {
+                setSelectedMonth(null);
+                setVisibleCount(ACTIVITY_BATCH_SIZE);
+                (activeTab === "activities" ? activitiesTabRef : trendsTabRef).current?.focus();
+              }}>Clear month</button>
+            </p>
+          )}
           <div className="nav nav-tabs strava-tabs" role="tablist" aria-label="Strava views">
             <button
               ref={activitiesTabRef}
@@ -243,6 +255,7 @@ export const StravaPage = () => {
               setYear("");
               setStartDate("");
               setEndDate("");
+              setSelectedMonth(null);
               setVisibleCount(ACTIVITY_BATCH_SIZE);
             }}
           />
@@ -304,7 +317,16 @@ export const StravaPage = () => {
               invalidDateRange ? (
                 <p>Correct the date range on the Activities tab to see monthly trends.</p>
               ) : page.monthlyTrends.length > 0 ? (
-                <MonthlyActivityTrends data={page.monthlyTrends} />
+                <MonthlyActivityTrends
+                  data={page.monthlyTrends}
+                  disabled={loading || search !== deferredSearch || !!error}
+                  onSelectMonth={(month) => {
+                    setSelectedMonth({ month: month.month, label: month.label });
+                    setVisibleCount(ACTIVITY_BATCH_SIZE);
+                    setActiveTab("activities");
+                    activitiesTabRef.current?.focus();
+                  }}
+                />
               ) : (
                 <p>No monthly trends are available for the selected filters.</p>
               )

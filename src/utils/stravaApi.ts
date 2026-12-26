@@ -40,6 +40,7 @@ export interface StravaPageFilters {
   year: string;
   startDate: string;
   endDate: string;
+  month?: string;
 }
 
 export interface StravaActivityPage {
@@ -110,6 +111,14 @@ export async function fetchStravaActivityPage(
       nextDay.setUTCDate(nextDay.getUTCDate() + 1);
       end = nextDay.toISOString();
     }
+  }
+
+  if (filters.month) {
+    const monthStart = new Date(`${filters.month}-01T00:00:00Z`);
+    const monthEnd = new Date(monthStart);
+    monthEnd.setUTCMonth(monthEnd.getUTCMonth() + 1);
+    if (!start || monthStart.getTime() > Date.parse(start)) start = monthStart.toISOString();
+    if (!end || monthEnd.getTime() < Date.parse(end)) end = monthEnd.toISOString();
   }
 
   signal.throwIfAborted();

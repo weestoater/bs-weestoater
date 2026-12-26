@@ -147,4 +147,44 @@ describe("Strava activity data", () => {
       0, 21, new AbortController().signal,
     )).rejects.toThrow("Page unavailable");
   });
+
+  it.each([
+    ["2026-01", "2026-01-10", "2026-02-20", "2026-01-10T00:00:00Z", "2026-02-01T00:00:00.000Z"],
+    ["2024-02", "2024-01-01", "2024-02-15", "2024-02-01T00:00:00.000Z", "2024-02-16T00:00:00.000Z"],
+    ["2024-02", "", "", "2024-02-01T00:00:00.000Z", "2024-03-01T00:00:00.000Z"],
+  ])("intersects month %s with custom dates", async (month, startDate, endDate, start, end) => {
+    mocks.rpc.mockReturnValue({ abortSignal: mocks.abortSignal });
+    mocks.abortSignal.mockResolvedValue({
+      data: { totalActivities: 0, types: [], years: [], totals: { count: 0, meters: 0, seconds: 0, calories: 0 }, months: [], activities: [] },
+      error: null,
+    });
+    await fetchStravaActivityPage(
+      { types: [], search: "", range: "custom", year: "", startDate, endDate, month },
+      0, 21, new AbortController().signal,
+    );
+    expect(mocks.rpc).toHaveBeenCalledWith("strava_activity_page", expect.objectContaining({ p_start: start, p_end: end }));
+  });
+
+  it("keeps the rolling-range cutoff when a selected month starts earlier", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-03-15T12:00:00Z"));
+      mocks.rpc.mockReturnValue({ abortSignal: mocks.abortSignal });
+      mocks.abortSignal.mockResolvedValue({
+        data: { totalActivities: 0, types: [], years: [], totals: { count: 0, meters: 0, seconds: 0, calories: 0 }, months: [], activities: [] },
+        error: null,
+      });
+      const cutoff = new Date();
+      cutoff.setMonth(cutoff.getMonth() - 1);
+      await fetchStravaActivityPage(
+        { types: [], search: "", range: "1", year: "", startDate: "", endDate: "", month: "2026-02" },
+        0, 21, new AbortController().signal,
+      );
+      expect(mocks.rpc).toHaveBeenCalledWith("strava_activity_page", expect.objectContaining({
+        p_start: cutoff.toISOString(), p_end: "2026-03-01T00:00:00.000Z",
+      }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
