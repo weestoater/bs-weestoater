@@ -28,7 +28,7 @@
     "@axe-core/playwright": "^4.13.0",
     "@phosphor-icons/react": "^2.1.10",
     "@phosphor-icons/web": "^2.1.2",
-    "@supabase/supabase-js": "^2.112.3",
+    "@supabase/supabase-js": "^2.121.0",
     "@tinymce/tinymce-react": "^6.3.0",
     "@types/leaflet": "^1.9.22",
     "ag-charts-community": "^15.0.0",
