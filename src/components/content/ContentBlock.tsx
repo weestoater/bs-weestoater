@@ -10,9 +10,10 @@ import { sanitizeHtml } from "../../utils/sanitizeHtml";
 
 interface ContentBlockProps {
   block: ContentBlockType;
+  page?: string;
 }
 
-export const ContentBlock = ({ block }: ContentBlockProps) => {
+export const ContentBlock = ({ block, page }: ContentBlockProps) => {
   const { title, content, excerpt, icon, metadata } = block;
 
   // Parse metadata for ArticleMeta if present
@@ -40,13 +41,13 @@ export const ContentBlock = ({ block }: ContentBlockProps) => {
           <ArticleMeta
             metadata={{
               title: articleMeta.title || title,
-              category: articleMeta.category || "content",
+              category: articleMeta.category || page || block.page || "content",
               author: articleMeta.author || "Ian Burrett",
               tags: articleMeta.tags || [],
               publishedDate:
                 articleMeta.publishedDate ||
                 new Date().toISOString().split("T")[0],
-              readingTime: articleMeta.readingTime || 3,
+              readingTime: articleMeta.readingTime ?? 3,
             }}
           />
         )}

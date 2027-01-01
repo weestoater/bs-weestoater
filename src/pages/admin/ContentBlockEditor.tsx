@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { Editor } from "@tinymce/tinymce-react";
 import { getSupabaseClient } from "../../../backend/index.js";
 import { useSEO } from "../../utils/useSEO";
+import { calculateReadingTime } from "../../utils/readingTime";
 import {
   createTinyMCEConfig,
   insertMediaIntoEditor,
@@ -12,6 +13,7 @@ import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import { ErrorAlert } from "../../components/global/ErrorAlert";
 import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import { MediaPicker } from "../../components/admin/MediaPicker";
+import { TagEditor } from "../../components/admin/TagEditor";
 
 const { createContentService } = await import("../../../backend/index.js");
 
@@ -31,6 +33,8 @@ export const ContentBlockEditor = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const [author, setAuthor] = useState("Ian Burrett");
+  const [tags, setTags] = useState<string[]>([]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const editorRef = useRef<any>(null);
 
@@ -69,6 +73,28 @@ export const ContentBlockEditor = () => {
 
       if (!data) throw new Error("Content block not found");
 
+      const articleMeta = data.metadata?.articleMeta;
+      if (
+        articleMeta &&
+        typeof articleMeta === "object" &&
+        !Array.isArray(articleMeta)
+      ) {
+        const values = articleMeta as Record<string, unknown>;
+        setAuthor(
+          typeof values.author === "string" && values.author
+            ? values.author
+            : "Ian Burrett",
+        );
+        setTags(
+          Array.isArray(values.tags)
+            ? values.tags.filter((tag): tag is string => typeof tag === "string")
+            : [],
+        );
+      } else {
+        setAuthor("Ian Burrett");
+        setTags([]);
+      }
+
       setFormData({
         slug: data.slug,
         title: data.title,
@@ -102,10 +128,24 @@ export const ContentBlockEditor = () => {
     try {
       const client = getSupabaseClient();
       const contentService = createContentService(client);
+      const existingArticleMeta = formData.metadata.articleMeta;
 
       // Prepare data (convert empty strings to null for optional fields)
       const dataToSave = {
         ...formData,
+        metadata: {
+          ...formData.metadata,
+          articleMeta: {
+            ...(existingArticleMeta &&
+            typeof existingArticleMeta === "object" &&
+            !Array.isArray(existingArticleMeta)
+              ? existingArticleMeta
+              : {}),
+            author,
+            tags,
+            readingTime: calculateReadingTime(formData.content),
+          },
+        },
         excerpt: formData.excerpt || undefined,
         icon: formData.icon || undefined,
         section: formData.section || undefined,
@@ -266,6 +306,9 @@ export const ContentBlockEditor = () => {
                       editorRef.current = editor;
                     }}
                   />
+                  <small className="form-text text-muted">
+                    Reading time will be auto-calculated on save.
+                  </small>
                 </div>
               </div>
             </div>
@@ -277,6 +320,21 @@ export const ContentBlockEditor = () => {
                 <h3 className="h5 mb-0">Settings</h3>
               </div>
               <div className="card-body">
+                <div className="mb-3">
+                  <label htmlFor="author" className="form-label">
+                    Author
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="author"
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                  />
+                </div>
+
+                <TagEditor tags={tags} onChange={setTags} />
+
                 <div className="mb-3">
                   <label htmlFor="page" className="form-label">
                     Page *

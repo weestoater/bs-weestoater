@@ -49,4 +49,32 @@ describe("ContentBlockGrid", () => {
     await act(async () => { resolveNew([]); });
     expect(screen.getByText("No content blocks found for this page.")).toBeInTheDocument();
   });
+
+  it("uses the page as the category when published blocks have no category or page field", async () => {
+    mocks.getContentBlocksForPage.mockResolvedValueOnce([
+      {
+        id: "about-block",
+        title: "About block",
+        content: "<p>Content</p>",
+        grid_size: "col",
+        metadata: { articleMeta: { author: "Author", tags: [], readingTime: 1 } },
+      },
+      {
+        id: "custom-category",
+        title: "Custom category block",
+        content: "<p>Content</p>",
+        grid_size: "col",
+        metadata: { articleMeta: { category: "custom category", tags: [] } },
+      },
+    ]);
+    mocks.createContentService.mockReturnValue({
+      getContentBlocksForPage: mocks.getContentBlocksForPage,
+    });
+
+    render(<ContentBlockGrid page="about" />);
+
+    expect(await screen.findByText("about")).toHaveClass("article-category");
+    expect(screen.getByText("custom category")).toHaveClass("article-category");
+    expect(screen.queryByText("content")).not.toBeInTheDocument();
+  });
 });

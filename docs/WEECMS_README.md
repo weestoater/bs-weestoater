@@ -175,6 +175,13 @@ Dynamic content blocks for all pages. Replaces hard-coded TSX components.
 - `content` - HTML content
 - `published` - Publication status
 - `order_index` - Display order
+- `metadata.articleMeta` - Author, tags and automatically calculated reading time
+
+In the Content Blocks admin editor, set the author and add or remove tags for
+new or existing blocks. Reading time is calculated from the content when the
+block is saved. Existing metadata is preserved; older blocks without these
+details can be updated by editing and saving them. The category badge uses the
+block's page when no category has been set in its metadata.
 
 **Use Cases:**
 

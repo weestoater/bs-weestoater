@@ -212,13 +212,22 @@ describe("Strava page", () => {
   });
 
   test("filters by activity type and date range and can restore all activities", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const now = Date.now();
     fetchStravaActivities.mockResolvedValueOnce([
-      { ...baseActivity, id: 1, sportType: "Walk" },
+      {
+        ...baseActivity,
+        id: 1,
+        name: "Recent Walk",
+        sportType: "Walk",
+        startDateLocal: new Date(now - 7 * day).toISOString(),
+      },
       {
         ...baseActivity,
         id: 2,
+        name: "Older Run",
         sportType: "Run",
-        startDateLocal: "2024-01-01T09:00:00Z",
+        startDateLocal: new Date(now - 730 * day).toISOString(),
       },
     ]);
     render(<StravaPage />);
@@ -233,6 +242,14 @@ describe("Strava page", () => {
       target: { value: "12" },
     });
     expect(await screen.findByText("1 Strava activity found.")).toBeInTheDocument();
+    expect(screen.getByText("Recent Walk")).toBeInTheDocument();
+    expect(screen.queryByText("Older Run")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Date range"), {
+      target: { value: "all" },
+    });
+    expect(await screen.findByText("2 Strava activities found.")).toBeInTheDocument();
+    expect(screen.getByText("Older Run")).toBeInTheDocument();
   });
 
   test("combines name, type, year and custom-date filters and clears them", async () => {

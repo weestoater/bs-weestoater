@@ -98,7 +98,7 @@ export const ContentBlockGrid = ({
     <div className="row">
       {blocks.map((block) => (
         <div key={block.id} className={`${block.grid_size} mb-4`}>
-          <ContentBlock block={block} />
+          <ContentBlock block={block} page={page} />
         </div>
       ))}
     </div>

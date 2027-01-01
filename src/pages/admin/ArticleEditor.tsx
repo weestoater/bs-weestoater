@@ -13,6 +13,7 @@ import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import { ErrorAlert } from "../../components/global/ErrorAlert";
 import { LoadingSpinner } from "../../components/global/LoadingSpinner";
 import { MediaPicker } from "../../components/admin/MediaPicker";
+import { TagEditor } from "../../components/admin/TagEditor";
 import type { MediaLibraryItem } from "../../types/weecms";
 import { useArticleCategories } from "../../hooks/useArticleCategories";
 
@@ -56,8 +57,6 @@ export const ArticleEditor = () => {
     image_url: "",
     image_alt: "",
   });
-
-  const [newTag, setNewTag] = useState("");
 
   useEffect(() => {
     if (isEdit) {
@@ -216,23 +215,6 @@ export const ArticleEditor = () => {
       .replace(/-+/g, "-")
       .trim();
     setFormData((prev) => ({ ...prev, slug }));
-  };
-
-  const addTag = () => {
-    if (newTag.trim() && !formData.tags.includes(newTag.trim())) {
-      setFormData((prev) => ({
-        ...prev,
-        tags: [...prev.tags, newTag.trim()],
-      }));
-      setNewTag("");
-    }
-  };
-
-  const removeTag = (tagToRemove: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      tags: prev.tags.filter((tag) => tag !== tagToRemove),
-    }));
   };
 
   if (loading) {
@@ -453,45 +435,10 @@ export const ArticleEditor = () => {
                   </small>
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label">Tags</label>
-                  <div className="input-group mb-2">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Add tag..."
-                      value={newTag}
-                      onChange={(e) => setNewTag(e.target.value)}
-                      onKeyPress={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          addTag();
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-outline-secondary"
-                      onClick={addTag}
-                    >
-                      Add
-                    </button>
-                  </div>
-                  <div className="d-flex flex-wrap gap-2">
-                    {formData.tags.map((tag) => (
-                      <span key={tag} className="badge bg-secondary">
-                        {tag}
-                        <button
-                          type="button"
-                          className="btn-close btn-close-white ms-2"
-                          style={{ fontSize: "0.6rem" }}
-                          onClick={() => removeTag(tag)}
-                          aria-label="Remove tag"
-                        ></button>
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                <TagEditor
+                  tags={formData.tags}
+                  onChange={(tags) => setFormData((prev) => ({ ...prev, tags }))}
+                />
 
                 <hr />
 
